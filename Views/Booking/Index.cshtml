@@ -1,0 +1,220 @@
+﻿@model List<TVShop.Models.Booking>
+@{
+    ViewData["Title"] = "Mening bronlarim";
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Mening bronlarim</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <span>Bronlar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bookings Section -->
+<section class="rooms-section spad">
+    <div class="container">
+        @if (Model != null && Model.Any())
+        {
+            <div class="row">
+                @foreach (var booking in Model)
+                {
+                    var statusClass = booking.Status switch
+                    {
+                        "Pending" => "warning",
+                        "Confirmed" => "info",
+                        "Completed" => "success",
+                        "Cancelled" => "secondary",
+                        "Expired" => "danger",
+                        _ => "secondary"
+                    };
+
+                    var statusText = booking.Status switch
+                    {
+                        "Pending" => "Kutilmoqda",
+                        "Confirmed" => "Tasdiqlangan",
+                        "Completed" => "Yakunlangan",
+                        "Cancelled" => "Bekor qilingan",
+                        "Expired" => "Muddati o'tgan",
+                        _ => booking.Status
+                    };
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="booking-card">
+                            <div class="booking-header">
+                                <div class="booking-code">
+                                    <strong>Bron kodi:</strong> @booking.BookingCode
+                                </div>
+                                <span class="badge badge-@statusClass">@statusText</span>
+                            </div>
+
+                            <div class="booking-body">
+                                <div class="tv-info-small">
+                                    <img src="@(booking.Television.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@booking.Television.ModelName">
+                                    <div class="tv-details">
+                                        <h5>@booking.Television.Brand @booking.Television.ModelName</h5>
+                                        <p>@booking.Television.ScreenSize inch, @booking.Television.Resolution</p>
+                                    </div>
+                                </div>
+
+                                <div class="booking-info">
+                                    <div class="info-row">
+                                        <span>TV narxi:</span>
+                                        <strong>@booking.TVPrice.ToString("N0") so'm</strong>
+                                    </div>
+                                    <div class="info-row">
+                                        <span>To'langan:</span>
+                                        <strong style="color: green;">@booking.DepositAmount.ToString("N0") so'm</strong>
+                                    </div>
+                                    <div class="info-row">
+                                        <span>Qolgan:</span>
+                                        <strong style="color: #dfa974;">@booking.RemainingAmount.ToString("N0") so'm</strong>
+                                    </div>
+                                    <div class="info-row">
+                                        <span>Bron sanasi:</span>
+                                        <span>@booking.BookingDate.ToString("dd.MM.yyyy")</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span>Tugash sanasi:</span>
+                                        <span>@booking.ExpiryDate.ToString("dd.MM.yyyy")</span>
+                                    </div>
+
+                                    @if (booking.Status == "Pending" && !booking.IsExpired)
+                                    {
+                                        <div class="info-row">
+                                            <span>Qolgan vaqt:</span>
+                                            <strong style="color: @(booking.DaysRemaining <= 2 ? "red" : "green");">
+                                                @booking.DaysRemaining kun
+                                            </strong>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="booking-footer">
+                                <a asp-controller="Booking" asp-action="Details" asp-route-id="@booking.Id" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-eye"></i> Ko'rish
+                                </a>
+
+                                @if (booking.Status == "Pending" && !booking.IsExpired)
+                                {
+                                    <form asp-controller="Booking" asp-action="CompleteBooking" asp-route-id="@booking.Id" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Bronni yakunlash va to\'liq to\'lovni amalga oshirasizmi?')">
+                                            <i class="fa fa-check"></i> Yakunlash
+                                        </button>
+                                    </form>
+
+                                    <form asp-controller="Booking" asp-action="CancelBooking" asp-route-id="@booking.Id" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Bronni bekor qilmoqchimisiz?')">
+                                            <i class="fa fa-times"></i> Bekor qilish
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="alert alert-info text-center" style="padding: 50px;">
+                        <i class="fa fa-bookmark-o" style="font-size: 80px; color: #dfa974; margin-bottom: 20px;"></i>
+                        <h3>Sizda hali bronlar yo'q</h3>
+                        <p>Mahsulotlarni bronlash orqali ularni o'zingizga band qiling</p>
+                        <a asp-controller="TV" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+                            Mahsulotlarni ko'rish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+    .booking-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .booking-header {
+        background: #f9f9f9;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #dfa974;
+    }
+
+    .booking-code {
+        font-size: 16px;
+    }
+
+    .booking-body {
+        padding: 20px;
+    }
+
+    .tv-info-small {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .tv-info-small img {
+            width: 100px;
+            height: 75px;
+            object-fit: cover;
+            margin-right: 15px;
+            border-radius: 8px;
+        }
+
+        .tv-info-small h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .tv-info-small p {
+            font-size: 14px;
+            color: #707079;
+            margin: 0;
+        }
+
+    .booking-info {
+        margin-bottom: 15px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #f5f5f5;
+    }
+
+    .booking-footer {
+        padding: 15px 20px;
+        background: #f9f9f9;
+        border-top: 1px solid #e5e5e5;
+        text-align: right;
+    }
+
+        .booking-footer .btn {
+            margin-left: 5px;
+        }
+</style>

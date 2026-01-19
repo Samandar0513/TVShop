@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Xatolik";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center py-5">
+            <div class="error-page">
+                <div class="mb-4">
+                    <i class="fas fa-exclamation-triangle text-warning" style="font-size: 100px;"></i>
+                </div>
+                <h1 class="display-1 mb-3">Ups!</h1>
+                <h2 class="mb-4">Xatolik yuz berdi</h2>
+                <p class="lead text-muted mb-4">
+                    Kechirasiz, sahifani yuklashda muammo yuz berdi.
+                    Iltimos, keyinroq qayta urinib ko'ring.
+                </p>
+
+                <div class="mb-4">
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg mr-2">
+                        <i class="fas fa-home"></i> Bosh Sahifaga
+                    </a>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> Orqaga
+                    </a>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="text-left">
+                    <h5>Yordam kerakmi?</h5>
+                    <p class="text-muted">
+                        Agar muammo davom etsa, bizning qo'llab-quvvatlash xizmatimiz bilan bog'laning:
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-phone text-primary mr-2"></i>
+                            <strong>Telefon:</strong> +998 90 123 45 67
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-envelope text-primary mr-2"></i>
+                            <strong>Email:</strong> support@tvshop.uz
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-clock text-primary mr-2"></i>
+                            <strong>Ish vaqti:</strong> Dushanba-Yakshanba, 9:00-21:00
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

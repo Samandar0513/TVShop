@@ -1,0 +1,195 @@
+﻿@model List<TVShop.Models.Television>
+@{
+    ViewData["Title"] = "Tavsiya etilgan televizorlar";
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Tavsiya etilgan televizorlar</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <a asp-controller="TV" asp-action="Index">Televizorlar</a>
+                        <span>Tavsiya etilgan</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured TVs Section -->
+<section class="rooms-section spad">
+    <div class="container">
+        @if (Model != null && Model.Any())
+        {
+            <div class="row">
+                @foreach (var tv in Model)
+                {
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="room-item">
+                            <img src="@(tv.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@tv.ModelName" style="width: 100%; height: 250px; object-fit: cover;">
+                            <div class="ri-text">
+                                @if (tv.IsFeatured)
+                                {
+                                    <span class="badge badge-warning" style="position: absolute; top: 10px; right: 10px;">Featured</span>
+                                }
+                                <h4>@tv.Brand @tv.ModelName</h4>
+                                <h3>
+                                    @if (tv.DiscountPrice.HasValue)
+                                    {
+                                        <span style="text-decoration: line-through; color: #999; font-size: 18px;">@tv.Price.ToString("N0") so'm</span>
+                                        <br />
+                                        <span>@tv.DiscountPrice.Value.ToString("N0") so'm</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@tv.Price.ToString("N0") so'm</span>
+                                    }
+                                    <span>/dona</span>
+                                </h3>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td class="r-o">O'lcham:</td>
+                                            <td>@tv.ScreenSize inch</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="r-o">Ruxsat:</td>
+                                            <td>@tv.Resolution</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="r-o">Smart TV:</td>
+                                            <td>@(tv.SmartTV ?? "Yo'q")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="r-o">Omborda:</td>
+                                            <td>
+                                                @if (tv.StockQuantity > 0)
+                                                {
+                                                    <span style="color: green;">@tv.StockQuantity dona</span>
+                                                }
+                                                else
+                                                {
+                                                    <span style="color: red;">Tugagan</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <a asp-controller="TV" asp-action="Details" asp-route-id="@tv.Id" class="primary-btn">Ko'proq</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="alert alert-info text-center" style="padding: 50px;">
+                        <i class="fa fa-star" style="font-size: 80px; color: #dfa974; margin-bottom: 20px;"></i>
+                        <h3>Hozirda tavsiya etilgan televizorlar yo'q</h3>
+                        <p>Tez orada yangi tavsiya etilgan mahsulotlar qo'shiladi</p>
+                        <a asp-controller="TV" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+                            Barcha televizorlarni ko'rish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+    .breadcrumb-section {
+        padding: 70px 0 50px;
+        background: #f9f9f9;
+    }
+
+    .breadcrumb-text h2 {
+        font-size: 44px;
+        color: #19191a;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .bt-option a {
+        display: inline-block;
+        font-size: 16px;
+        color: #707079;
+        margin-right: 20px;
+        position: relative;
+    }
+
+        .bt-option a:after {
+            position: absolute;
+            right: -13px;
+            top: 0;
+            content: ">";
+        }
+
+    .bt-option span {
+        display: inline-block;
+        font-size: 16px;
+        color: #dfa974;
+    }
+
+    .room-item {
+        margin-bottom: 30px;
+        position: relative;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    .ri-text {
+        padding: 25px 30px 30px;
+    }
+
+        .ri-text h4 {
+            color: #19191a;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .ri-text h3 {
+            color: #dfa974;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .ri-text table {
+            margin-bottom: 18px;
+        }
+
+            .ri-text table tbody tr td {
+                font-size: 16px;
+                color: #707079;
+                line-height: 36px;
+            }
+
+                .ri-text table tbody tr td.r-o {
+                    width: 120px;
+                    color: #19191a;
+                }
+
+    .primary-btn {
+        display: inline-block;
+        font-size: 14px;
+        padding: 10px 30px;
+        color: #ffffff;
+        background: #dfa974;
+        text-transform: uppercase;
+        font-weight: 700;
+        border: none;
+    }
+
+        .primary-btn:hover {
+            background: #c78c5b;
+            color: white;
+            text-decoration: none;
+        }
+</style>

@@ -1,0 +1,317 @@
+﻿﻿
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - TV Shop Admin</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="~/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/font-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Lora:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Cabin:400,500,600,700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <h2>TV Shop</h2>
+            <p>Admin Panel</p>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a asp-action="Dashboard" class="menu-link">
+                <i class="fa fa-dashboard"></i> Dashboard
+            </a>
+            <a asp-action="TVs" class="menu-link">
+                <i class="fa fa-television"></i> Televizorlar
+            </a>
+            <a asp-action="Orders" class="menu-link">
+                <i class="fa fa-shopping-cart"></i> Buyurtmalar
+            </a>
+            <a asp-action="Bookings" class="menu-link">
+                <i class="fa fa-bookmark"></i> Bronlar
+            </a>
+            <a asp-action="Users" class="menu-link">
+                <i class="fa fa-users"></i> Foydalanuvchilar
+            </a>
+            <a asp-controller="Admin"
+               asp-action="Contacts"
+               class="menu-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Contacts" ? "active" : "")">
+                <i class="fa fa-comment"></i> Aloqa
+                @if (ViewBag.UnreadMessagesCount != null && ViewBag.UnreadMessagesCount > 0)
+                {
+                    <span class="badge bg-warning text-dark ms-2">
+                        @ViewBag.UnreadMessagesCount
+                    </span>
+                }
+            </a>
+
+            <a asp-controller="Home" asp-action="Index" class="menu-link">
+                <i class="fa fa-home"></i> Saytga o'tish
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="logout-btn">
+                    <i class="fa fa-sign-out"></i> Chiqish
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+        <!-- Top Bar -->
+        <div class="admin-topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <h4>@ViewData["Title"]</h4>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-user">
+                    <i class="fa fa-user-circle"></i>
+                    <span>@User.Identity.Name</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="admin-content">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @TempData["Error"]
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            document.querySelector('.admin-sidebar').classList.toggle('collapsed');
+            document.querySelector('.admin-main').classList.toggle('expanded');
+        }
+
+        // Active menu
+        var currentPath = window.location.pathname;
+        document.querySelectorAll('.menu-link').forEach(function (link) {
+            if (link.getAttribute('href') === currentPath) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .admin-body {
+        font-family: 'Cabin', sans-serif;
+        background: #f5f5f5;
+        overflow-x: hidden;
+    }
+
+    .admin-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 100vh;
+        background: #2c3e50;
+        color: white;
+        transition: all 0.3s;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .admin-sidebar.collapsed {
+            width: 70px;
+        }
+
+    .sidebar-header {
+        padding: 25px 20px;
+        background: #1a252f;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+        .sidebar-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #dfa974;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            margin: 0;
+        }
+
+    .sidebar-menu {
+        flex: 1;
+        padding: 20px 0;
+        overflow-y: auto;
+    }
+
+    .menu-link {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+        transition: all 0.3s;
+        border-left: 3px solid transparent;
+    }
+
+        .menu-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-decoration: none;
+        }
+
+        .menu-link.active {
+            background: rgba(223,169,116,0.1);
+            border-left-color: #dfa974;
+            color: #dfa974;
+        }
+
+        .menu-link i {
+            font-size: 18px;
+            width: 30px;
+            margin-right: 15px;
+        }
+
+    .sidebar-footer {
+        padding: 20px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .logout-btn {
+        width: 100%;
+        padding: 12px;
+        background: rgba(220,53,69,0.2);
+        border: 1px solid #dc3545;
+        color: #dc3545;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+    }
+
+        .logout-btn:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+    .admin-main {
+        margin-left: 260px;
+        min-height: 100vh;
+        transition: all 0.3s;
+    }
+
+        .admin-main.expanded {
+            margin-left: 70px;
+        }
+
+    .admin-topbar {
+        position: sticky;
+        top: 0;
+        background: white;
+        padding: 20px 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 100;
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+    }
+
+    .sidebar-toggle {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #2c3e50;
+        cursor: pointer;
+        margin-right: 20px;
+    }
+
+    .topbar-left h4 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .topbar-right {
+        display: flex;
+        align-items: center;
+    }
+
+    .admin-user {
+        display: flex;
+        align-items: center;
+        color: #2c3e50;
+    }
+
+        .admin-user i {
+            font-size: 32px;
+            margin-right: 10px;
+            color: #dfa974;
+        }
+
+        .admin-user span {
+            font-weight: 600;
+        }
+
+    .admin-content {
+        padding: 30px;
+    }
+
+
+    @@media (max-width: 768px) {
+        .admin-sidebar {
+            width: 70px;
+        }
+
+        .admin-main {
+            margin-left: 70px;
+        }
+
+        .sidebar-header h2,
+        .sidebar-header p,
+        .menu-link span {
+            display: none;
+        }
+    }
+</style>

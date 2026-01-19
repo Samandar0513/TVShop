@@ -1,0 +1,282 @@
+﻿@model TVShop.Models.Television
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.ModelName}";
+    var similarTVs = ViewBag.SimilarTVs as List<TVShop.Models.Television>;
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>@Model.Brand @Model.ModelName</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <a asp-controller="TV" asp-action="Index">Televizorlar</a>
+                        <span>@Model.ModelName</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Room Details Section -->
+<section class="room-details-section spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="room-details-item">
+                    <img src="@(Model.ImageUrl ?? "/img/room/room-details.jpg")" alt="@Model.ModelName" style="width: 100%; margin-bottom: 30px;">
+
+                    @if (Model.DiscountPrice.HasValue)
+                    {
+                        var discount = Math.Round(((Model.Price - Model.DiscountPrice.Value) / Model.Price) * 100, 0);
+                        <div class="alert alert-success">
+                            <h4>🎉 Maxsus chegirma: -@discount%</h4>
+                            <p>Eski narx: <del>@Model.Price.ToString("N0") so'm</del></p>
+                            <p>Yangi narx: <strong style="color: #dfa974; font-size: 24px;">@Model.DiscountPrice.Value.ToString("N0") so'm</strong></p>
+                        </div>
+                    }
+
+                    <div class="rd-text">
+                        <div class="rd-title">
+                            <h3>@Model.Brand @Model.ModelName</h3>
+                            <div class="rdt-right">
+                                <div class="rating">
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star-half_alt"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h2>
+                            @if (Model.DiscountPrice.HasValue)
+                            {
+                                @Model.DiscountPrice.Value.ToString("N0")
+                            }
+                            else
+                            {
+                                @Model.Price.ToString("N0")
+                            }
+                            <span>so'm / dona</span>
+                        </h2>
+
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td class="r-o">O'lcham:</td>
+                                    <td>@Model.ScreenSize inch (@Math.Round(Model.ScreenSize * 2.54) sm)</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">Ruxsat:</td>
+                                    <td>@Model.Resolution</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">Smart TV:</td>
+                                    <td>@(Model.SmartTV ?? "Yo'q")</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">HDR:</td>
+                                    <td>@(Model.HDRSupport ?? "Yo'q")</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">Refresh Rate:</td>
+                                    <td>@(Model.RefreshRate ?? "60Hz")</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">HDMI Portlar:</td>
+                                    <td>@(Model.HDMIPorts ?? 2)</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">USB Portlar:</td>
+                                    <td>@(Model.USBPorts ?? 1)</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">Omborda:</td>
+                                    <td>
+                                        @if (Model.StockQuantity > 0)
+                                        {
+                                            <span style="color: green; font-weight: bold;">✓ @Model.StockQuantity dona mavjud</span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color: red; font-weight: bold;">✗ Tugagan</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p class="f-para">@Model.Description</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                @if (Model.StockQuantity > 0)
+                {
+                    <div class="row mt-4">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                    <input type="hidden" name="televisionId" value="@Model.Id" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-warning btn-block btn-lg">
+                                        <i class="fa fa-shopping-cart"></i> Savatga qo'shish
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <a asp-controller="Booking" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-info btn-block btn-lg">
+                                    <i class="fa fa-bookmark"></i> Bron qilish
+                                </a>
+                            </div>
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <a asp-controller="Cart" asp-action="Checkout" class="btn btn-success btn-block btn-lg">
+                                    <i class="fa fa-credit-card"></i> Xarid qilish
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-lg-12">
+                                <div class="alert alert-warning text-center">
+                                    Xarid qilish uchun <a asp-controller="Account" asp-action="Login" style="color: #dfa974; font-weight: bold;">tizimga kiring</a> yoki
+                                    <a asp-controller="Account" asp-action="Register" style="color: #dfa974; font-weight: bold;">ro'yxatdan o'ting</a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger text-center mt-4">
+                        <h4>Kechirasiz, bu mahsulot hozirda mavjud emas</h4>
+                        <p>Qo'shimcha ma'lumot uchun biz bilan bog'laning: +998 (90) 123-45-67</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="room-booking">
+                    <h3>To'lov imkoniyatlari</h3>
+                    <div class="payment-options">
+                        <div class="payment-option">
+                            <i class="fa fa-money"></i>
+                            <h5>To'liq to'lash</h5>
+                            <p>Naqd yoki kartada to'liq to'lash</p>
+                        </div>
+                        <div class="payment-option">
+                            <i class="fa fa-calendar"></i>
+                            <h5>Bo'lib-bo'lib to'lash</h5>
+                            <p>3, 6, 12, 24 oyga bo'lib to'lang</p>
+                        </div>
+                        <div class="payment-option">
+                            <i class="fa fa-bookmark"></i>
+                            <h5>Bron qilish</h5>
+                            <p>Oldindan to'lov bilan band qiling</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="room-booking mt-4">
+                    <h3>Xizmatlar</h3>
+                    <ul class="service-list">
+                        <li><i class="fa fa-check"></i> Bepul yetkazib berish</li>
+                        <li><i class="fa fa-check"></i> Professional o'rnatish</li>
+                        <li><i class="fa fa-check"></i> 1 yillik kafolat</li>
+                        <li><i class="fa fa-check"></i> Bepul maslahat</li>
+                        <li><i class="fa fa-check"></i> 14 kun ichida qaytarish</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar TVs -->
+        @if (similarTVs != null && similarTVs.Any())
+        {
+            <div class="row mt-5">
+                <div class="col-lg-12">
+                    <h3 class="text-center mb-4">O'xshash televizorlar</h3>
+                </div>
+                @foreach (var tv in similarTVs)
+                {
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="room-item">
+                            <img src="@(tv.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@tv.ModelName" style="width: 100%; height: 200px; object-fit: cover;">
+                            <div class="ri-text">
+                                <h4>@tv.Brand @tv.ModelName</h4>
+                                <h3>
+                                    @if (tv.DiscountPrice.HasValue)
+                                    {
+                                        @tv.DiscountPrice.Value.ToString("N0")
+                                    }
+                                    else
+                                    {
+                                        @tv.Price.ToString("N0")
+                                    }
+                                    <span>so'm</span>
+                                </h3>
+                                <a asp-controller="TV" asp-action="Details" asp-route-id="@tv.Id" class="primary-btn">Ko'rish</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+    .payment-option {
+        padding: 15px;
+        border: 1px solid #e5e5e5;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+        .payment-option i {
+            font-size: 30px;
+            color: #dfa974;
+            margin-bottom: 10px;
+        }
+
+        .payment-option h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .payment-option p {
+            font-size: 14px;
+            color: #707079;
+            margin: 0;
+        }
+
+    .service-list {
+        list-style: none;
+        padding: 0;
+    }
+
+        .service-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+            .service-list li i {
+                color: #28a745;
+                margin-right: 10px;
+            }
+
+    .btn-lg {
+        padding: 15px 20px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+</style>

@@ -1,0 +1,377 @@
+﻿@model TVShop.Models.Booking
+@{
+    ViewData["Title"] = "Bron #" + Model.BookingCode;
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Bron #@Model.BookingCode</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <a asp-controller="Booking" asp-action="Index">Bronlar</a>
+                        <span>Tafsilotlar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Details Section -->
+<section class="rooms-section spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Booking Status -->
+                <div class="booking-status-card mb-4">
+                    <div class="status-header">
+                        <h3>Bron holati</h3>
+                        @if (Model.Status == "Pending")
+                        {
+                            <span class="badge badge-warning">Kutilmoqda</span>
+                        }
+                        else if (Model.Status == "Confirmed")
+                        {
+                            <span class="badge badge-info">Tasdiqlangan</span>
+                        }
+                        else if (Model.Status == "Completed")
+                        {
+                            <span class="badge badge-success">Yakunlangan</span>
+                        }
+                        else if (Model.Status == "Cancelled")
+                        {
+                            <span class="badge badge-secondary">Bekor qilingan</span>
+                        }
+                        else if (Model.Status == "Expired")
+                        {
+                            <span class="badge badge-danger">Muddati o'tgan</span>
+                        }
+                    </div>
+
+                    @if (Model.Status == "Pending" && !Model.IsExpired)
+                    {
+                        <div class="alert alert-warning mt-3">
+                            <i class="fa fa-clock-o"></i>
+                            <strong>Qolgan vaqt: @Model.DaysRemaining kun</strong>
+                            <p>Bron muddati @Model.ExpiryDate.ToString("dd.MM.yyyy") kuni tugaydi. Iltimos, vaqtida to'liq to'lovni amalga oshiring.</p>
+                        </div>
+                    }
+
+                    @if (Model.IsExpired && Model.Status == "Pending")
+                    {
+                        <div class="alert alert-danger mt-3">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            <strong>Bron muddati tugagan!</strong>
+                            <p>Kechirasiz, bu bron muddati o'tgan. Mahsulot endi mavjud emas.</p>
+                        </div>
+                    }
+
+                    @if (Model.Status == "Completed")
+                    {
+                        <div class="alert alert-success mt-3">
+                            <i class="fa fa-check-circle"></i>
+                            <strong>Bron muvaffaqiyatli yakunlandi!</strong>
+                            <p>To'liq to'lov @Model.CompletedAt?.ToString("dd.MM.yyyy") kuni amalga oshirildi.</p>
+                        </div>
+                    }
+                </div>
+
+                <!-- TV Info -->
+                <div class="tv-info-card mb-4">
+                    <h3>Mahsulot ma'lumotlari</h3>
+                    <div class="tv-detail-box">
+                        <img src="@(Model.Television.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@Model.Television.ModelName">
+                        <div class="tv-info-text">
+                            <h4>@Model.Television.Brand @Model.Television.ModelName</h4>
+                            <p><strong>O'lcham:</strong> @Model.Television.ScreenSize inch</p>
+                            <p><strong>Ruxsat:</strong> @Model.Television.Resolution</p>
+                            <p><strong>Smart TV:</strong> @(Model.Television.SmartTV ?? "Yo'q")</p>
+                            <p><strong>HDR:</strong> @(Model.Television.HDRSupport ?? "Yo'q")</p>
+                            <p class="tv-price">@Model.TVPrice.ToString("N0") so'm</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Timeline -->
+                <div class="booking-timeline-card">
+                    <h3>Bron tarixi</h3>
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div class="timeline-icon"><i class="fa fa-bookmark"></i></div>
+                            <div class="timeline-content">
+                                <h5>Bron yaratildi</h5>
+                                <p>@Model.BookingDate.ToString("dd.MM.yyyy HH:mm")</p>
+                                <small>Bron kodi: @Model.BookingCode</small>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item @(Model.Status == "Confirmed" || Model.Status == "Completed" ? "completed" : "")">
+                            <div class="timeline-icon"><i class="fa fa-check"></i></div>
+                            <div class="timeline-content">
+                                <h5>Tasdiqlandi</h5>
+                                @if (Model.Status == "Confirmed" || Model.Status == "Completed")
+                                {
+                                    <p>Tasdiqlangan</p>
+                                }
+                                else
+                                {
+                                    <p>Kutilmoqda</p>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="timeline-item @(Model.Status == "Completed" ? "completed" : "")">
+                            <div class="timeline-icon"><i class="fa fa-money"></i></div>
+                            <div class="timeline-content">
+                                <h5>To'liq to'lov</h5>
+                                @if (Model.Status == "Completed")
+                                {
+                                    <p>@Model.CompletedAt?.ToString("dd.MM.yyyy HH:mm")</p>
+                                    <small>To'liq to'langan</small>
+                                }
+                                else
+                                {
+                                    <p>Kutilmoqda</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Booking Summary -->
+                <div class="booking-summary-sidebar">
+                    <h3>Bron ma'lumotlari</h3>
+
+                    <div class="summary-section">
+                        <h5>Umumiy</h5>
+                        <div class="info-row">
+                            <span>Bron kodi:</span>
+                            <strong>@Model.BookingCode</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Bron sanasi:</span>
+                            <span>@Model.BookingDate.ToString("dd.MM.yyyy")</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Tugash sanasi:</span>
+                            <span>@Model.ExpiryDate.ToString("dd.MM.yyyy")</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-section">
+                        <h5>To'lov</h5>
+                        <div class="info-row">
+                            <span>TV narxi:</span>
+                            <strong>@Model.TVPrice.ToString("N0") so'm</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>To'langan (Deposit):</span>
+                            <strong style="color: green;">@Model.DepositAmount.ToString("N0") so'm</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Qolgan to'lov:</span>
+                            <strong style="color: #dfa974;">@Model.RemainingAmount.ToString("N0") so'm</strong>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="summary-section">
+                            <h5>Izohlar</h5>
+                            <p>@Model.Notes</p>
+                        </div>
+                    }
+
+                    <!-- Actions -->
+                    @if (Model.Status == "Pending" && !Model.IsExpired)
+                    {
+                        <div class="action-buttons">
+                            <form asp-controller="Booking" asp-action="CompleteBooking" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-success btn-block mb-2" onclick="return confirm('To\'liq to\'lovni amalga oshirasizmi?')">
+                                    <i class="fa fa-check-circle"></i> Bronni yakunlash
+                                </button>
+                            </form>
+
+                            <form asp-controller="Booking" asp-action="CancelBooking" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-danger btn-block" onclick="return confirm('Bronni bekor qilmoqchimisiz?')">
+                                    <i class="fa fa-times"></i> Bekor qilish
+                                </button>
+                            </form>
+                        </div>
+                    }
+
+                    <div class="mt-3">
+                        <a asp-controller="Booking" asp-action="Index" class="btn btn-secondary btn-block">
+                            <i class="fa fa-arrow-left"></i> Barcha bronlar
+                        </a>
+                    </div>
+
+                    <!-- Help Section -->
+                    <div class="help-section mt-4">
+                        <h5><i class="fa fa-question-circle"></i> Yordam kerakmi?</h5>
+                        <p>Biz bilan bog'laning:</p>
+                        <p><i class="fa fa-phone"></i> +998 (90) 123-45-67</p>
+                        <p><i class="fa fa-envelope"></i> info@tvshop.uz</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .booking-status-card, .tv-info-card, .booking-timeline-card, .booking-summary-sidebar {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    .status-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+        .status-header h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    .tv-detail-box {
+        display: flex;
+        align-items: start;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 8px;
+    }
+
+        .tv-detail-box img {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 20px;
+        }
+
+    .tv-info-text h4 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .tv-info-text p {
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .tv-price {
+        font-size: 24px;
+        color: #dfa974;
+        font-weight: 700;
+        margin-top: 15px !important;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e5e5;
+        }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .timeline-icon {
+        position: absolute;
+        left: -30px;
+        width: 40px;
+        height: 40px;
+        background: #e5e5e5;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .timeline-item.completed .timeline-icon {
+        background: #dfa974;
+    }
+
+    .timeline-content h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .timeline-content p {
+        font-size: 14px;
+        color: #707079;
+        margin: 0;
+    }
+
+    .timeline-content small {
+        font-size: 12px;
+        color: #999;
+    }
+
+    .summary-section {
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .summary-section:last-child {
+            border-bottom: none;
+        }
+
+        .summary-section h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #dfa974;
+        }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        font-size: 14px;
+    }
+
+    .help-section {
+        background: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+        .help-section h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .help-section p {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+</style>

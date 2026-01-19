@@ -1,0 +1,92 @@
+﻿@model IEnumerable<TVShop.Models.ContactMessage>
+@{
+    ViewData["Title"] = "Aloqa xabarlari";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="bi bi-envelope"></i> Aloqa xabarlari</h4>
+                    <span class="badge bg-light text-dark">Jami: @Model.Count()</span>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Hozircha xabarlar yo'q.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 5%">ID</th>
+                                        <th style="width: 20%">FIO</th>
+                                        <th style="width: 20%">EMAIL</th>
+                                        <th style="width: 30%">XABAR</th>
+                                        <th style="width: 15%">SANA</th>
+                                        <th style="width: 10%" class="text-center">BATAFSIL</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var message in Model)
+                                    {
+                                        <tr class="@(message.IsRead ? "" : "table-warning")">
+                                            <td>@message.Id</td>
+                                            <td>
+                                                <strong>@message.FullName</strong>
+                                                @if (!message.IsRead)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-2">Yangi</span>
+                                                }
+                                            </td>
+                                            <td>@message.Email</td>
+                                            <td>
+                                                @if (message.Message.Length > 50)
+                                                {
+                                                    @(message.Message.Substring(0, 50) + "...")
+                                                }
+                                                else
+                                                {
+                                                    @message.Message
+                                                }
+                                            </td>
+                                            <td>
+                                                <small>@message.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <a asp-action="ContactDetails" asp-route-id="@message.Id"
+                                                   class="btn btn-sm btn-primary">
+                                                    <i class="fa fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-warning {
+        background-color: #fff3cd !important;
+    }
+</style>

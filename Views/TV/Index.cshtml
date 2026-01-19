@@ -1,0 +1,229 @@
+﻿@model List<TVShop.Models.Television>
+@{
+    ViewData["Title"] = "Televizorlar";
+    var brands = ViewBag.Brands as List<string>;
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Televizorlar</h2>
+                    <div class="bt-option">
+                        <a href="/">Bosh sahifa</a>
+                        <span>Televizorlar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rooms Section -->
+<section class="rooms-section spad">
+    <div class="container">
+        <!-- Filter Section -->
+        <div class="row mb-4">
+            <div class="col-lg-12">
+                <form asp-controller="TV" asp-action="Index" method="get" class="filter-form">
+                    <div class="row">
+                        <div class="col-lg-3">
+                            <input type="text" name="search" value="@ViewBag.Search" placeholder="Qidirish..." class="form-control">
+                        </div>
+                        <div class="col-lg-2">
+                            <select name="brand" class="form-control">
+                                <option value="">Barcha brandlar</option>
+                                @if (brands != null)
+                                {
+                                    foreach (var brand in brands)
+                                    {
+                                        <option value="@brand" selected="@(ViewBag.Brand == brand)">@brand</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-lg-2">
+                            <select name="sortBy" class="form-control">
+                                <option value="">Saralash</option>
+                                <option value="price_asc" selected="@(ViewBag.SortBy == "price_asc")">Narx: Arzon</option>
+                                <option value="price_desc" selected="@(ViewBag.SortBy == "price_desc")">Narx: Qimmat</option>
+                                <option value="newest" selected="@(ViewBag.SortBy == "newest")">Yangi</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="number" name="minPrice" value="@ViewBag.MinPrice" placeholder="Min narx" class="form-control">
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="number" name="maxPrice" value="@ViewBag.MaxPrice" placeholder="Max narx" class="form-control">
+                        </div>
+                        <div class="col-lg-1">
+                            <button type="submit" class="btn btn-primary w-100">Qidirish</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Count -->
+        <div class="row mb-3">
+            <div class="col-lg-12">
+                <p><strong>@Model.Count</strong> ta televizor topildi</p>
+            </div>
+        </div>
+
+        <!-- TV Cards -->
+        <div class="row">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var tv in Model)
+                {
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="room-item">
+                            <img src="@(tv.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@tv.ModelName" style="width: 100%; height: 250px; object-fit: cover;">
+                            <div class="ri-text">
+                                @if (tv.DiscountPrice.HasValue)
+                                {
+                                    var discount = Math.Round(((tv.Price - tv.DiscountPrice.Value) / tv.Price) * 100, 0);
+                                    <span class="badge badge-danger" style="position: absolute; top: 10px; right: 10px;">-@discount%</span>
+                                }
+                                <h4>@tv.Brand @tv.ModelName</h4>
+                                <h3>
+                                    @if (tv.DiscountPrice.HasValue)
+                                    {
+                                        <span style="text-decoration: line-through; color: #999; font-size: 18px;">@tv.Price.ToString("N0") so'm</span>
+
+                                        <br />
+                                        <span>@tv.DiscountPrice.Value.ToString("N0") so'm</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@tv.Price.ToString("N0") so'm</span>
+                                    }
+                                    <span>/dona</span>
+                                </h3>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td class="r-o">O'lcham:</td>
+                                            <td>@tv.ScreenSize inch</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="r-o">Ruxsat:</td>
+                                            <td>@tv.Resolution</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="r-o">Smart TV:</td>
+                                            <td>@(tv.SmartTV ?? "Yo'q")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="r-o">Omborda:</td>
+                                            <td>
+                                                @if (tv.StockQuantity > 0)
+                                                {
+                                                    <span style="color: green;">@tv.StockQuantity dona</span>
+                                                }
+                                                else
+                                                {
+                                                    <span style="color: red;">Tugagan</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <a asp-controller="TV" asp-action="Details" asp-route-id="@tv.Id" class="primary-btn">Ko'proq</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-lg-12">
+                    <div class="alert alert-info text-center">
+                        <h4>Televizor topilmadi</h4>
+                        <p>Qidiruv mezonlarini o'zgartiring yoki <a asp-controller="TV" asp-action="Index">barcha televizorlarni</a> ko'ring.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    .breadcrumb-section {
+        padding: 70px 0 50px;
+        background: #f9f9f9;
+    }
+
+    .breadcrumb-text h2 {
+        font-size: 44px;
+        color: #19191a;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .bt-option a {
+        display: inline-block;
+        font-size: 16px;
+        color: #707079;
+        margin-right: 20px;
+        position: relative;
+    }
+
+        .bt-option a:after {
+            position: absolute;
+            right: -13px;
+            top: 0;
+            content: ">";
+        }
+
+    .bt-option span {
+        display: inline-block;
+        font-size: 16px;
+        color: #dfa974;
+    }
+
+    .filter-form .form-control {
+        height: 50px;
+        border: 1px solid #e5e5e5;
+    }
+
+    .room-item {
+        margin-bottom: 30px;
+        position: relative;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    .ri-text {
+        padding: 25px 30px 30px;
+    }
+
+        .ri-text h4 {
+            color: #19191a;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .ri-text h3 {
+            color: #dfa974;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .ri-text table {
+            margin-bottom: 18px;
+        }
+
+            .ri-text table tbody tr td {
+                font-size: 16px;
+                color: #707079;
+                line-height: 36px;
+            }
+
+                .ri-text table tbody tr td.r-o {
+                    width: 120px;
+                    color: #19191a;
+                }
+</style>

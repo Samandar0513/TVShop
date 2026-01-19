@@ -1,0 +1,107 @@
+﻿@model User
+@{
+    ViewData["Title"] = "Foydalanuvchini Tahrirlash";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user-edit mr-2"></i>
+                    Foydalanuvchini Tahrirlash
+                </h3>
+            </div>
+            <form asp-action="EditUser" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible">
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                            @TempData["Error"]
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label for="FirstName">Ism *</label>
+                        <input type="text" class="form-control" id="FirstName" name="FirstName" value="@Model.FirstName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="LastName">Familiya *</label>
+                        <input type="text" class="form-control" id="LastName" name="LastName" value="@Model.LastName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Email">Email *</label>
+                        <input type="email" class="form-control" id="Email" name="Email" value="@Model.Email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">Yangi Parol</label>
+                        <input type="password" class="form-control" id="newPassword" name="newPassword" minlength="6">
+                        <small class="form-text text-muted">Parolni o'zgartirish kerak bo'lsa kiriting (kamida 6 ta belgi)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="PhoneNumber">Telefon raqami</label>
+                        <input type="text" class="form-control" id="PhoneNumber" name="PhoneNumber" value="@Model.PhoneNumber">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Address">Manzil</label>
+                        <textarea class="form-control" id="Address" name="Address" rows="2">@Model.Address</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Role">Rol *</label>
+                        <select class="form-control" id="Role" name="Role" required>
+                            @if (Model.Role == "User")
+                            {
+                                <option value="User" selected>Foydalanuvchi</option>
+                                <option value="Admin">Administrator</option>
+                            }
+                            else
+                            {
+                                <option value="User">Foydalanuvchi</option>
+                                <option value="Admin" selected>Administrator</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="custom-control custom-checkbox">
+                            @if (Model.IsActive)
+                            {
+                                <input type="checkbox" class="custom-control-input" id="IsActive" name="IsActive" checked>
+                            }
+                            else
+                            {
+                                <input type="checkbox" class="custom-control-input" id="IsActive" name="IsActive">
+                            }
+                            <label class="custom-control-label" for="IsActive">Faol</label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <strong>Ro'yxatdan o'tgan:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Saqlash
+                    </button>
+                    <a href="@Url.Action("Users")" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Bekor qilish
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

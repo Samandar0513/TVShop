@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>@ViewData["Title"] - TV Shop</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css?family=Lora:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Cabin:400,500,600,700&display=swap" rel="stylesheet">
+
+    <!-- CSS Styles -->
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="~/css/flaticon.css" type="text/css">
+    <link rel="stylesheet" href="~/css/owl.carousel.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/nice-select.css" type="text/css">
+    <link rel="stylesheet" href="~/css/jquery-ui.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/magnific-popup.css" type="text/css">
+    <link rel="stylesheet" href="~/css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/style.css" type="text/css">
+</head>
+<body>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Offcanvas Menu -->
+    <div class="offcanvas-menu-overlay"></div>
+    <div class="canvas-open">
+        <i class="icon_menu"></i>
+    </div>
+    <div class="offcanvas-menu-wrapper">
+        <div class="canvas-close">
+            <i class="icon_close"></i>
+        </div>
+        <div class="search-icon search-switch">
+            <i class="icon_search"></i>
+        </div>
+        <div class="header-configure-area">
+            @if (User.Identity.IsAuthenticated)
+            {
+                <span>Salom, @User.Identity.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+                    <button type="submit" class="bk-btn">Chiqish</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="bk-btn">Kirish</a>
+            }
+        </div>
+        <nav class="mainmenu mobile-menu">
+            <ul>
+                <li><a asp-controller="Home" asp-action="Index">Bosh sahifa</a></li>
+                <li><a asp-controller="TV" asp-action="Index">Televizorlar</a></li>
+                <li><a asp-controller="TV" asp-action="Featured">Tavsiya etilgan</a></li>
+                <li><a asp-controller="TV" asp-action="Discount">Chegirmalar</a></li>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <li><a asp-controller="Cart" asp-action="Index">Savat</a></li>
+                    <li><a asp-controller="Order" asp-action="Index">Buyurtmalarim</a></li>
+                    <li><a asp-controller="Booking" asp-action="Index">Bronlarim</a></li>
+                }
+                <li><a asp-controller="Home" asp-action="Contact">Aloqa</a></li>
+            </ul>
+        </nav>
+        <div id="mobile-menu-wrap"></div>
+        <div class="top-social">
+            <a href="#"><i class="fa fa-facebook"></i></a>
+            <a href="#"><i class="fa fa-twitter"></i></a>
+            <a href="#"><i class="fa fa-telegram"></i></a>
+            <a href="#"><i class="fa fa-instagram"></i></a>
+        </div>
+        <ul class="top-widget">
+            <li><i class="fa fa-phone"></i> +998 (90) 123-45-67</li>
+            <li><i class="fa fa-envelope"></i> info@tvshop.uz</li>
+        </ul>
+    </div>
+
+    <!-- Header Section -->
+    <header class="header-section">
+        <div class="top-nav">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <ul class="tn-left">
+                            <li><i class="fa fa-phone"></i> +998 (90) 123-45-67</li>
+                            <li><i class="fa fa-envelope"></i> info@tvshop.uz</li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="tn-right">
+                            <div class="top-social">
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                                <a href="#"><i class="fa fa-telegram"></i></a>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                            </div>
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                <span style="color: #dfa974; margin-right: 15px;">Salom, @User.Identity.Name</span>
+                                <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+                                    <button type="submit" class="bk-btn">Chiqish</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Login" class="bk-btn">Kirish</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="menu-item">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-2">
+                        <div class="logo">
+                            <a asp-controller="Home" asp-action="Index">
+                                <h2 style="color: #dfa974; font-family: 'Lora', serif;">TV Shop</h2>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-10">
+                        <div class="nav-menu">
+                            <nav class="mainmenu">
+                                <ul>
+                                    <li><a asp-controller="Home" asp-action="Index">Bosh sahifa</a></li>
+                                    <li><a asp-controller="TV" asp-action="Index">Televizorlar</a></li>
+                                    <li><a asp-controller="TV" asp-action="Featured">Tavsiya etilgan</a></li>
+                                    <li><a asp-controller="TV" asp-action="Discount">Chegirmalar</a></li>
+                                    @if (User.Identity.IsAuthenticated)
+                                    {
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <li><a asp-controller="Admin" asp-action="Dashboard">Admin Panel</a></li>
+                                        }
+                                        else
+                                        {
+                                            <li>
+                                                <a href="#">Mening</a>
+                                                <ul class="dropdown">
+                                                    <li><a asp-controller="Cart" asp-action="Index">Savat</a></li>
+                                                    <li><a asp-controller="Order" asp-action="Index">Buyurtmalarim</a></li>
+                                                    <li><a asp-controller="Booking" asp-action="Index">Bronlarim</a></li>
+                                                    <li><a asp-controller="Account" asp-action="Profile">Profilim</a></li>
+                                                </ul>
+                                            </li>
+                                        }
+                                    }
+                                    <li><a asp-controller="Home" asp-action="Contact">Aloqa</a></li>
+                                </ul>
+                            </nav>
+                            <div class="nav-right search-switch">
+                                <i class="icon_search"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        @if (TempData["Success"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="footer-section">
+        <div class="container">
+            <div class="footer-text">
+                <div class="row">
+                    <div class="col-lg-4">
+                        <div class="ft-about">
+                            <div class="logo">
+                                <a href="#">
+                                    <h2 style="color: #dfa974; font-family: 'Lora', serif;">TV Shop</h2>
+                                </a>
+                            </div>
+                            <p>Eng yaxshi televizorlar va qulay narxlar.<br /> O'zbekiston bo'ylab yetkazib berish.</p>
+                            <div class="fa-social">
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                                <a href="#"><i class="fa fa-telegram"></i></a>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                                <a href="#"><i class="fa fa-youtube-play"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 offset-lg-1">
+                        <div class="ft-contact">
+                            <h6>Biz bilan bog'laning</h6>
+                            <ul>
+                                <li>+998 (90) 123-45-67</li>
+                                <li>info@tvshop.uz</li>
+                                <li>Toshkent, O'zbekiston</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 offset-lg-1">
+                        <div class="ft-newslatter">
+                            <h6>Yangiliklar</h6>
+                            <p>Yangiliklar va chegirmalardan xabardor bo'ling.</p>
+                            <form action="#" class="fn-form">
+                                <input type="text" placeholder="Email">
+                                <button type="submit"><i class="fa fa-send"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="copyright-option">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-7">
+                        <ul>
+                            <li><a asp-controller="Home" asp-action="Contact">Aloqa</a></li>
+                            <li><a href="#">Foydalanish shartlari</a></li>
+                            <li><a href="#">Maxfiylik</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="co-text">
+                            <p>Copyright &copy; <script>document.write(new Date().getFullYear());</script> TV Shop. Barcha huquqlar himoyalangan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Search Modal -->
+    <div class="search-model">
+        <div class="h-100 d-flex align-items-center justify-content-center">
+            <div class="search-close-switch"><i class="icon_close"></i></div>
+            <form class="search-model-form" asp-controller="TV" asp-action="Index" method="get">
+                <input type="text" name="search" id="search-input" placeholder="Qidirish...">
+            </form>
+        </div>
+    </div>
+
+    <!-- JS Plugins -->
+    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+    <script src="~/js/jquery.magnific-popup.min.js"></script>
+    <script src="~/js/jquery.nice-select.min.js"></script>
+    <script src="~/js/jquery-ui.min.js"></script>
+    <script src="~/js/jquery.slicknav.js"></script>
+    <script src="~/js/owl.carousel.min.js"></script>
+    <script src="~/js/main.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

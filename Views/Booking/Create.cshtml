@@ -1,0 +1,300 @@
+﻿@model TVShop.Models.Television
+@{
+    ViewData["Title"] = "Bron qilish";
+    var depositPercentage = ViewBag.DepositPercentage;
+    var depositAmount = ViewBag.DepositAmount;
+    var remainingAmount = ViewBag.RemainingAmount;
+    var maxBookingDays = ViewBag.MaxBookingDays;
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Bron qilish</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <a asp-controller="TV" asp-action="Details" asp-route-id="@Model.Id">@Model.ModelName</a>
+                        <span>Bron qilish</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Section -->
+<section class="rooms-section spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="booking-form-section">
+                    <h3>Mahsulotni bronlash</h3>
+                    <p>Mahsulotni bronlash orqali siz uni o'zingizga band qilasiz. Oldindan to'lov qilganingizdan keyin, mahsulot sizga @maxBookingDays kun davomida saqlanadi.</p>
+
+                    <form asp-controller="Booking" asp-action="Create" method="post">
+                        <input type="hidden" name="televisionId" value="@Model.Id" />
+
+                        <div class="tv-info">
+                            <img src="@(Model.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@Model.ModelName">
+                            <div class="info-text">
+                                <h4>@Model.Brand @Model.ModelName</h4>
+                                <p>@Model.ScreenSize inch, @Model.Resolution, @Model.SmartTV</p>
+                                <h3>@Model.Price.ToString("N0") so'm</h3>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <label for="bookingDays">Bron muddati (kun) *</label>
+                            <select name="bookingDays" id="bookingDays" class="form-control" required onchange="updateDeposit()">
+                                <option value="">Muddatni tanlang</option>
+                                <option value="3">3 kun</option>
+                                <option value="5">5 kun</option>
+                                <option value="7" selected>7 kun (tavsiya etiladi)</option>
+                            </select>
+                            <small class="form-text text-muted">Bron muddati tugagach, mahsulotni to'liq xarid qilishingiz yoki bekor qilishingiz kerak.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="depositAmount">Oldindan to'lov (Deposit) *</label>
+                            <div class="deposit-options">
+                                <div class="deposit-option">
+                                    <input type="radio" name="depositAmount" id="deposit20" value="@(Model.Price * 0.2m)" checked>
+                                    <label for="deposit20">
+                                        <strong>20%</strong> - @((Model.Price * 0.2m).ToString("N0")) so'm
+                                    </label>
+                                </div>
+                                <div class="deposit-option">
+                                    <input type="radio" name="depositAmount" id="deposit30" value="@(Model.Price * 0.3m)">
+                                    <label for="deposit30">
+                                        <strong>30%</strong> - @((Model.Price * 0.3m).ToString("N0")) so'm
+                                    </label>
+                                </div>
+                                <div class="deposit-option">
+                                    <input type="radio" name="depositAmount" id="deposit50" value="@(Model.Price * 0.5m)">
+                                    <label for="deposit50">
+                                        <strong>50%</strong> - @((Model.Price * 0.5m).ToString("N0")) so'm
+                                    </label>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Oldindan to'lov minimal 10%, maksimal 50% bo'lishi mumkin.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Qo'shimcha izoh (ixtiyoriy)</label>
+                            <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Agar biror izoh yoki so'rovingiz bo'lsa, yozing..."></textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fa fa-info-circle"></i> <strong>Muhim ma'lumot:</strong>
+                            <ul>
+                                <li>Bron muddati tugagach, mahsulotni to'liq xarid qilishingiz kerak</li>
+                                <li>Agar vaqtida to'liq xarid qilmasangiz, bron bekor qilinadi</li>
+                                <li>Bekor qilgan taqdirda, oldindan to'lov qaytarilmaydi</li>
+                                <li>Bron kodi sms orqali yuboriladi</li>
+                            </ul>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-block btn-lg">
+                            <i class="fa fa-bookmark"></i> Bronlash
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="booking-summary">
+                    <h3>Bron ma'lumotlari</h3>
+
+                    <div class="summary-item">
+                        <span>Mahsulot narxi:</span>
+                        <span id="tv-price">@Model.Price.ToString("N0") so'm</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Oldindan to'lov:</span>
+                        <span id="deposit-display">@((Model.Price * 0.2m).ToString("N0")) so'm</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Qolgan to'lov:</span>
+                        <span id="remaining-display">@((Model.Price * 0.8m).ToString("N0")) so'm</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Bron muddati:</span>
+                        <span id="booking-days-display">7 kun</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Tugash sanasi:</span>
+                        <span id="expiry-date-display">@DateTime.Now.AddDays(7).ToString("dd.MM.yyyy")</span>
+                    </div>
+
+                    <div class="booking-steps mt-4">
+                        <h5>Bron qilish jarayoni:</h5>
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-text">Mahsulotni tanlang va bron qiling</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-text">Oldindan to'lov qiling</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-text">Bron kodi sms orqali keladi</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-text">Muddatda qolgan to'lovni qiling</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function updateDeposit() {
+            var days = $('#bookingDays').val();
+            $('#booking-days-display').text(days + ' kun');
+
+            var expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + parseInt(days));
+            $('#expiry-date-display').text(expiryDate.toLocaleDateString('uz-UZ'));
+        }
+
+        $('input[name="depositAmount"]').change(function () {
+            var depositAmount = parseFloat($(this).val());
+            var tvPrice = @Model.Price;
+            var remainingAmount = tvPrice - depositAmount;
+
+            $('#deposit-display').text(depositAmount.toLocaleString() + ' so\'m');
+            $('#remaining-display').text(remainingAmount.toLocaleString() + ' so\'m');
+        });
+    </script>
+}
+
+<style>
+    .booking-form-section, .booking-summary {
+        background: white;
+        padding: 30px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .tv-info {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+
+        .tv-info img {
+            width: 150px;
+            height: 110px;
+            object-fit: cover;
+            margin-right: 20px;
+            border-radius: 8px;
+        }
+
+        .tv-info .info-text h4 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .tv-info .info-text h3 {
+            color: #dfa974;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 10px 0 0 0;
+        }
+
+    .deposit-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .deposit-option {
+        border: 2px solid #e5e5e5;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        border-radius: 8px;
+    }
+
+        .deposit-option input[type="radio"] {
+            display: none;
+        }
+
+        .deposit-option:has(input:checked) {
+            border-color: #dfa974;
+            background: #fff9f4;
+        }
+
+        .deposit-option label {
+            cursor: pointer;
+            margin: 0;
+            display: block;
+        }
+
+        .deposit-option strong {
+            display: block;
+            font-size: 18px;
+            color: #dfa974;
+            margin-bottom: 5px;
+        }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .booking-steps {
+        padding-top: 20px;
+        border-top: 2px solid #dfa974;
+    }
+
+        .booking-steps h5 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+    .step {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .step-number {
+        width: 35px;
+        height: 35px;
+        background: #dfa974;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-right: 15px;
+    }
+
+    .step-text {
+        flex: 1;
+        font-size: 14px;
+    }
+</style>

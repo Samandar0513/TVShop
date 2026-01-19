@@ -1,0 +1,247 @@
+﻿@model User
+@{
+    ViewData["Title"] = "Foydalanuvchi Tafsilotlari";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user mr-2"></i>
+                    Foydalanuvchi Ma'lumotlari
+                </h3>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Ism:</th>
+                        <td>@Model.FullName</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>@Model.Email</td>
+                    </tr>
+                    <tr>
+                        <th>Telefon:</th>
+                        <td>@Model.PhoneNumber</td>
+                    </tr>
+                    <tr>
+                        <th>Manzil:</th>
+                        <td>@Model.Address</td>
+                    </tr>
+                    <tr>
+                        <th>Rol:</th>
+                        <td>
+                            @if (Model.Role == "Admin")
+                            {
+                                <span class="badge badge-danger">Admin</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-primary">Foydalanuvchi</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Holat:</th>
+                        <td>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge badge-success">Faol</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">Bloklangan</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Ro'yxatdan o'tgan:</th>
+                        <td>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <a href="@Url.Action("EditUser", new { id = Model.Id })" class="btn btn-warning btn-block">
+                        <i class="fas fa-edit"></i> Tahrirlash
+                    </a>
+
+                    @if (Model.Role != "Admin")
+                    {
+                        <form asp-action="ToggleUserStatus" asp-route-id="@Model.Id" method="post" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            @if (Model.IsActive)
+                            {
+                                <button type="submit" class="btn btn-danger btn-block" onclick="return confirm('Foydalanuvchini bloklashni xohlaysizmi?')">
+                                    <i class="fas fa-ban"></i> Bloklash
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Foydalanuvchini faollashtirmoqchimisiz?')">
+                                    <i class="fas fa-check"></i> Faollashtirish
+                                </button>
+                            }
+                        </form>
+
+                        <form asp-action="DeleteUser" asp-route-id="@Model.Id" method="post" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-block" onclick="return confirm('Foydalanuvchini o\'chirishni xohlaysizmi? Bu amalni qaytarib bo\'lmaydi!')">
+                                <i class="fas fa-trash"></i> O'chirish
+                            </button>
+                        </form>
+                    }
+
+                    <a href="@Url.Action("Users")" class="btn btn-secondary btn-block mt-2">
+                        <i class="fas fa-arrow-left"></i> Orqaga
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <!-- Statistika -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-box-icon bg-info"><i class="fas fa-shopping-cart"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Buyurtmalar</span>
+                        <span class="info-box-number">@ViewBag.TotalOrders</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-box-icon bg-warning"><i class="fas fa-bookmark"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Bronlar</span>
+                        <span class="info-box-number">@ViewBag.TotalBookings</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-box-icon bg-success"><i class="fas fa-dollar-sign"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Jami sarflagan</span>
+                        <span class="info-box-number">@ViewBag.TotalSpent so'm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- So'nggi buyurtmalar -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">So'nggi Buyurtmalar</h3>
+            </div>
+            <div class="card-body">
+                @if (Model.Orders.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Buyurtma #</th>
+                                    <th>Summa</th>
+                                    <th>Holat</th>
+                                    <th>Sana</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate).Take(10))
+                                {
+                                    <tr>
+                                        <td>@order.OrderNumber</td>
+                                        <td>@order.TotalAmount.ToString("N0") so'm</td>
+                                        <td>
+                                            @switch (order.OrderStatus)
+                                            {
+                                                case "Pending":
+                                                    <span class="badge badge-warning">Kutilmoqda</span>
+                                                    ; break;
+                                                case "Processing":
+                                                    <span class="badge badge-info">Jarayonda</span>
+                                                    ; break;
+                                                case "Delivered":
+                                                    <span class="badge badge-success">Yetkazilgan</span>
+                                                    ; break;
+                                                default:
+                                                    <span class="badge badge-secondary">@order.OrderStatus</span>
+                                                    ; break;
+                                            }
+                                        </td>
+                                        <td>@order.OrderDate.ToString("dd.MM.yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Hozircha buyurtmalar yo'q.</p>
+                }
+            </div>
+        </div>
+
+        <!-- So'nggi bronlar -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h3 class="card-title">So'nggi Bronlar</h3>
+            </div>
+            <div class="card-body">
+                @if (Model.Bookings.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Bron kodi</th>
+                                    <th>Summa</th>
+                                    <th>Holat</th>
+                                    <th>Sana</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var booking in Model.Bookings.OrderByDescending(b => b.BookingDate).Take(10))
+                                {
+                                    <tr>
+                                        <td>@booking.BookingCode</td>
+                                        <td>@booking.TVPrice.ToString("N0") so'm</td>
+                                        <td>
+                                            @switch (booking.Status)
+                                            {
+                                                case "Pending":
+                                                    <span class="badge badge-warning">Kutilmoqda</span>
+                                                    ; break;
+                                                case "Completed":
+                                                    <span class="badge badge-success">Yakunlangan</span>
+                                                    ; break;
+                                                case "Cancelled":
+                                                    <span class="badge badge-danger">Bekor qilingan</span>
+                                                    ; break;
+                                                default:
+                                                    <span class="badge badge-secondary">@booking.Status</span>
+                                                    ; break;
+                                            }
+                                        </td>
+                                        <td>@booking.BookingDate.ToString("dd.MM.yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Hozircha bronlar yo'q.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

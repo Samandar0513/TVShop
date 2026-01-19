@@ -1,0 +1,208 @@
+﻿@model TVShop.Models.Television
+@{
+    ViewData["Title"] = "Yangi televizor qo'shish";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+    <h1><i class="fa fa-plus-circle"></i> Yangi televizor qo'shish</h1>
+    <a asp-action="TVs" class="btn btn-secondary">
+        <i class="fa fa-arrow-left"></i> Ortga
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="card-body">
+        <form asp-action="CreateTV" method="post" enctype="multipart/form-data">
+            <div class="row">
+                <!-- Brand -->
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Brand *</label>
+                        <input type="text" asp-for="Brand" class="form-control" placeholder="Samsung, LG, Sony..." required>
+                    </div>
+                </div>
+
+                <!-- Model Name -->
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Model nomi *</label>
+                        <input type="text" asp-for="ModelName" class="form-control" placeholder="QLED 4K Q60C" required>
+                    </div>
+                </div>
+
+                <!-- Screen Size -->
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>Ekran o'lchami (inch) *</label>
+                        <input type="number" asp-for="ScreenSize" class="form-control" placeholder="55" required>
+                    </div>
+                </div>
+
+                <!-- Resolution -->
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>Ruxsat (Resolution) *</label>
+                        <select asp-for="Resolution" class="form-control" required>
+                            <option value="">Tanlang</option>
+                            <option value="HD">HD (1366x768)</option>
+                            <option value="Full HD">Full HD (1920x1080)</option>
+                            <option value="4K UHD">4K UHD (3840x2160)</option>
+                            <option value="8K UHD">8K UHD (7680x4320)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Smart TV -->
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>Smart TV</label>
+                        <select asp-for="SmartTV" class="form-control">
+                            <option value="">Yo'q</option>
+                            <option value="Android TV">Android TV</option>
+                            <option value="WebOS">WebOS</option>
+                            <option value="Tizen OS">Tizen OS</option>
+                            <option value="Google TV">Google TV</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Price -->
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Narx (so'm) *</label>
+                        <input type="number" asp-for="Price" class="form-control" placeholder="8500000" required>
+                    </div>
+                </div>
+
+                <!-- Discount Price -->
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Chegirmali narx (ixtiyoriy)</label>
+                        <input type="number" asp-for="DiscountPrice" class="form-control" placeholder="7999000">
+                    </div>
+                </div>
+
+                <!-- Stock Quantity -->
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Omborda miqdor *</label>
+                        <input type="number" asp-for="StockQuantity" class="form-control" placeholder="15" required>
+                    </div>
+                </div>
+
+                <!-- HDR Support -->
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>HDR Support</label>
+                        <input type="text" asp-for="HDRSupport" class="form-control" placeholder="HDR10, Dolby Vision">
+                    </div>
+                </div>
+
+                <!-- Refresh Rate -->
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>Refresh Rate</label>
+                        <select asp-for="RefreshRate" class="form-control">
+                            <option value="">Tanlang</option>
+                            <option value="60Hz">60Hz</option>
+                            <option value="120Hz">120Hz</option>
+                            <option value="144Hz">144Hz</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- HDMI Ports -->
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>HDMI Portlar</label>
+                        <input type="number" asp-for="HDMIPorts" class="form-control" placeholder="3">
+                    </div>
+                </div>
+
+                <!-- USB Ports -->
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>USB Portlar</label>
+                        <input type="number" asp-for="USBPorts" class="form-control" placeholder="2">
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="col-lg-12">
+                    <div class="form-group">
+                        <label>Tavsif</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="TV haqida batafsil ma'lumot..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="col-lg-12">
+                    <div class="form-group">
+                        <label>Rasm yuklash</label>
+                        <input type="file" name="imageFile" class="form-control" accept="image/*">
+                        <small class="form-text text-muted">Maksimal hajm: 5MB. Format: JPG, PNG, WEBP</small>
+                    </div>
+                </div>
+
+                <!-- Checkboxes -->
+                <div class="col-lg-6">
+                    <div class="form-check">
+                        <input type="checkbox" asp-for="IsAvailable" class="form-check-input" checked>
+                        <label class="form-check-label">Sotuvda mavjud</label>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="form-check">
+                        <input type="checkbox" asp-for="IsFeatured" class="form-check-input">
+                        <label class="form-check-label">Asosiy sahifada ko'rsatish (Featured)</label>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="col-lg-12 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fa fa-save"></i> Saqlash
+                    </button>
+                    <a asp-action="TVs" class="btn btn-secondary btn-lg">
+                        <i class="fa fa-times"></i> Bekor qilish
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control {
+        height: 45px;
+        border: 1px solid #e5e5e5;
+        border-radius: 5px;
+    }
+
+    textarea.form-control {
+        height: auto;
+    }
+
+    .form-check {
+        padding: 10px 0;
+    }
+
+    .form-check-input {
+        width: 20px;
+        height: 20px;
+        margin-right: 10px;
+    }
+
+    .form-check-label {
+        font-weight: 600;
+        cursor: pointer;
+    }
+</style>

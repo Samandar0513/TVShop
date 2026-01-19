@@ -1,0 +1,150 @@
+﻿@model IEnumerable<User>
+@{
+    ViewData["Title"] = "Foydalanuvchilar Boshqaruvi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fa fa-users"></i>
+                    Barcha Foydalanuvchilar
+                </h3>
+                <div class="card-tools">
+                    <a href="@Url.Action("CreateUser")" class="btn btn-success btn-sm">
+                        <i class="fa fa-plus"></i> Yangi Qo'shish
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Qidiruv -->
+                <form method="get" class="mb-3">
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control" placeholder="Ism, email yoki telefon bo'yicha qidirish..." value="@ViewBag.Search">
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-search"></i> Qidirish
+                            </button>
+                            @if (!string.IsNullOrEmpty(ViewBag.Search))
+                            {
+                                <a href="@Url.Action("Users")" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </form>
+
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Ism</th>
+                                    <th>Email</th>
+                                    <th>Telefon</th>
+                                    <th>Rol</th>
+                                    <th>Holat</th>
+                                    <th>Ro'yxatdan o'tgan</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in Model)
+                                {
+                                    <tr>
+                                        <td>@user.Id</td>
+                                        <td>
+                                            <strong>@user.FullName</strong>
+                                        </td>
+                                        <td>@user.Email</td>
+                                        <td>@user.PhoneNumber</td>
+                                        <td>
+                                            @if (user.Role == "Admin")
+                                            {
+                                                <span class="badge badge-danger">Admin</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-primary">User</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (user.IsActive)
+                                            {
+                                                <span class="badge badge-success">Faol</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-danger">Bloklangan</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <small>@user.CreatedAt.ToString("dd.MM.yyyy")</small>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <a href="@Url.Action("UserDetails", new { id = user.Id })" class="btn btn-sm btn-info" title="Ko'rish">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            <a href="@Url.Action("EditUser", new { id = user.Id })" class="btn btn-sm btn-warning" title="Tahrirlash">
+                                                <i class="fa fa-edit"></i>
+                                            </a>
+
+                                            @if (user.Role != "Admin")
+                                            {
+                                                <form asp-action="ToggleUserStatus" asp-route-id="@user.Id" method="post" style="display: inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    @if (user.IsActive)
+                                                    {
+                                                        <button type="submit" class="btn btn-sm btn-danger" title="Bloklash" onclick="return confirm('Foydalanuvchini bloklashni xohlaysizmi?')">
+                                                            <i class="fas fa-ban"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="submit" class="btn btn-sm btn-success" title="Faollashtirish" onclick="return confirm('Foydalanuvchini faollashtirmoqchimisiz?')">
+                                                            <i class="fa fa-check"></i>
+                                                        </button>
+                                                    }
+                                                </form>
+
+                                                <form asp-action="DeleteUser" asp-route-id="@user.Id" method="post" style="display: inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="O'chirish" onclick="return confirm('Foydalanuvchini o\'chirishni xohlaysizmi? Bu amalni qaytarib bo\'lmaydi!')">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <p class="text-muted">Jami: @Model.Count() ta foydalanuvchi</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        @if (!string.IsNullOrEmpty(ViewBag.Search))
+                        {
+                            <text>Qidiruv natijasi topilmadi.</text>
+                        }
+                        else
+                        {
+                            <text>Hozircha foydalanuvchilar yo'q.</text>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

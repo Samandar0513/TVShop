@@ -1,0 +1,156 @@
+﻿@model List<TVShop.Models.Television>
+@{
+    ViewData["Title"] = "Televizorlar";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+    <h1><i class="fa fa-television"></i> Televizorlar</h1>
+    <a asp-action="CreateTV" class="btn btn-success">
+        <i class="fa fa-plus"></i> Yangi televizor qo'shish
+    </a>
+</div>
+
+<!-- Search -->
+<div class="admin-card mb-4">
+    <div class="card-body">
+        <form asp-action="TVs" method="get" class="search-form">
+            <div class="row">
+                <div class="col-lg-10">
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Qidirish... (Brand, Model)">
+                </div>
+                <div class="col-lg-2">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fa fa-search"></i> Qidirish
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TVs Table -->
+<div class="admin-card">
+    <div class="card-header">
+        <h3>Televizorlar ro'yxati (@Model.Count ta)</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Rasm</th>
+                        <th>Brand va Model</th>
+                        <th>O'lcham</th>
+                        <th>Narx</th>
+                        <th>Omborda</th>
+                        <th>Holat</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tv in Model)
+                    {
+                        <tr>
+                            <td><strong>#@tv.Id</strong></td>
+                            <td>
+                                <img src="@(tv.ImageUrl)" alt="@tv.ModelName" class="tv-thumbnail">
+                            </td>
+                            <td>
+                                <strong>@tv.Brand @tv.ModelName</strong><br>
+                                <small class="text-muted">@tv.Resolution, @tv.SmartTV</small>
+                            </td>
+                            <td>@tv.ScreenSize inch</td>
+                            <td>
+                                @if (tv.DiscountPrice.HasValue)
+                                {
+                                    <span style="text-decoration: line-through; color: #999;">@tv.Price.ToString("N0")</span>
+
+                                    <br>
+                                    <strong style="color: #28a745;">@tv.DiscountPrice.Value.ToString("N0") so'm</strong>
+                                }
+                                else
+                                {
+                                    <strong>@tv.Price.ToString("N0") so'm</strong>
+                                }
+                            </td>
+                            <td>
+                                @if (tv.StockQuantity > 10)
+                                {
+                                    <span class="badge badge-success">@tv.StockQuantity dona</span>
+                                }
+                                else if (tv.StockQuantity > 0)
+                                {
+                                    <span class="badge badge-warning">@tv.StockQuantity dona</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger">Tugagan</span>
+                                }
+                            </td>
+                            <td>
+                                @if (tv.IsAvailable)
+                                {
+                                    <span class="badge badge-success">Faol</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Nofaol</span>
+                                }
+                                @if (tv.IsFeatured)
+                                {
+                                    <span class="badge badge-info">Featured</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a asp-action="EditTV" asp-route-id="@tv.Id" class="btn btn-sm btn-primary">
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+                                    <form asp-action="DeleteTV" asp-route-id="@tv.Id" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('O\'chirmoqchimisiz?')">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+        .admin-page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+            .admin-page-header h1 i {
+                color: #dfa974;
+                margin-right: 10px;
+            }
+
+    .tv-thumbnail {
+        width: 80px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 5px;
+    }
+</style>

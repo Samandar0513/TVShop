@@ -1,0 +1,337 @@
+﻿@{
+    ViewData["Title"] = "Bosh sahifa";
+    var featuredTVs = ViewBag.FeaturedTVs as List<TVShop.Models.Television>;
+    var latestTVs = ViewBag.LatestTVs as List<TVShop.Models.Television>;
+    var discountTVs = ViewBag.DiscountTVs as List<TVShop.Models.Television>;
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="hero-text">
+                    <h1>TV Shop</h1>
+                    <p>
+                        Eng yaxshi televizorlar va zamonaviy texnologiyalar.
+                        O'zbekiston bo'ylab yetkazib berish va qulay to'lov shartlari.
+                    </p>
+                    <a asp-controller="TV" asp-action="Index" class="primary-btn">Katalogni ko'rish</a>
+                </div>
+            </div>
+            <div class="col-xl-4 col-lg-5 offset-xl-2 offset-lg-1">
+                <div class="booking-form">
+                    <h3>Qidiruv</h3>
+                    <form asp-controller="TV" asp-action="Index" method="get">
+                        <div class="check-date">
+                            <label for="search">Televizor nomi:</label>
+                            <input type="text" name="search" id="search" placeholder="Samsung, LG, Sony...">
+                        </div>
+                        <div class="select-option">
+                            <label for="brand">Brand:</label>
+                            <select name="brand" id="brand">
+                                <option value="">Barchasi</option>
+                                <option value="Samsung">Samsung</option>
+                                <option value="LG">LG</option>
+                                <option value="Sony">Sony</option>
+                            </select>
+                        </div>
+                        <div class="select-option">
+                            <label for="sortBy">Saralash:</label>
+                            <select name="sortBy" id="sortBy">
+                                <option value="">Tavsiya etilgan</option>
+                                <option value="price_asc">Narx: Arzon</option>
+                                <option value="price_desc">Narx: Qimmat</option>
+                                <option value="newest">Yangi</option>
+                            </select>
+                        </div>
+                        <button type="submit">Qidirish</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="hero-slider owl-carousel">
+        <div class="hs-item set-bg" data-setbg="/img/hero/hero-15.jpg"></div>
+        <div class="hs-item set-bg" data-setbg="/img/hero/hero-25.jpg"></div>
+        <div class="hs-item set-bg" data-setbg="/img/hero/hero-35.jpg"></div>
+    </div>
+</section>
+
+<!-- About Us Section -->
+<section class="aboutus-section spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="about-text">
+                    <div class="section-title">
+                        <span>Biz haqimizda</span>
+                        <h2>TV Shop <br />O'zbekiston</h2>
+                    </div>
+                    <p class="f-para">
+                        TV Shop - O'zbekistondagi eng yaxshi televizor do'koni.
+                        Biz Samsung, LG, Sony kabi dunyoga mashhur brendlarning rasmiy dilerimiz.
+                    </p>
+                    <p class="s-para">
+                        Bizda siz eng so'nggi texnologiyalar va qulay narxlarni topasiz.
+                        Bo'lib-bo'lib to'lash imkoniyati, O'zbekiston bo'ylab bepul yetkazib berish va
+                        professional xizmat ko'rsatish.
+                    </p>
+                    <a asp-controller="Home" asp-action="About" class="primary-btn about-btn">Batafsil</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-pic">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <img src="/img/about/about-1.jpg" alt="">
+                        </div>
+                        <div class="col-sm-6">
+                            <img src="/img/about/about-2.jpg" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="services-section spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="section-title">
+                    <span>Bizning xizmatlar</span>
+                    <h2>Nima taklif qilamiz</h2>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 col-sm-6">
+                <div class="service-item">
+                    <i class="flaticon-036-parking"></i>
+                    <h4>Bepul yetkazib berish</h4>
+                    <p>
+                        O'zbekiston bo'ylab bepul va tez yetkazib berish xizmati.
+                        Buyurtmangiz 1-3 kun ichida yetkaziladi.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-sm-6">
+                <div class="service-item">
+                    <i class="flaticon-033-dinner"></i>
+                    <h4>Bo'lib-bo'lib to'lash</h4>
+                    <p>
+                        3, 6, 12 va 24 oyga bo'lib to'lash imkoniyati.
+                        Qo'shimcha hujjatsiz va tez rasmiylashtirish.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-sm-6">
+                <div class="service-item">
+                    <i class="flaticon-026-bed"></i>
+                    <h4>Bron qilish</h4>
+                    <p>
+                        Mahsulotni oldindan bronlash imkoniyati.
+                        Kichik deposit to'lab, mahsulotni o'zingizga band qiling.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-sm-6">
+                <div class="service-item">
+                    <i class="flaticon-024-towel"></i>
+                    <h4>Kafolat</h4>
+                    <p>
+                        Barcha mahsulotlarga rasmiy kafolat.
+                        1 yillik bepul ta'mirlash va xizmat ko'rsatish.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-sm-6">
+                <div class="service-item">
+                    <i class="flaticon-044-clock-1"></i>
+                    <h4>O'rnatish xizmati</h4>
+                    <p>Professional mutaxassislar tomonidan bepul o'rnatish va sozlash xizmati.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-sm-6">
+                <div class="service-item">
+                    <i class="flaticon-012-cocktail"></i>
+                    <h4>Maslahat</h4>
+                    <p>
+                        Mutaxassis maslahatchilardan bepul maslahat olish.
+                        Sizga eng mos televizorni tanlab beramiz.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured TVs Section -->
+@if (featuredTVs != null && featuredTVs.Any())
+{
+    <section class="hp-room-section">
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-lg-12 text-center">
+                    <div class="section-title">
+                        <span>Tavsiya etilgan</span>
+                        <h2>Eng yaxshi televizorlar</h2>
+                    </div>
+                    <a asp-controller="TV" asp-action="Featured" class="btn btn-primary mt-2">
+                        Barchasini ko'rish
+                    </a>
+                </div>
+            </div>
+            <div class="hp-room-items">
+                <div class="row">
+                    @foreach (var tv in featuredTVs.Take(4))
+                    {
+                        <div class="col-lg-3 col-md-6">
+                            <div class="hp-room-item set-bg" data-setbg="@(tv.ImageUrl ?? "/img/room/room-b1.jpg")">
+                                <div class="hr-text">
+                                    <h3>@tv.Brand @tv.ModelName</h3>
+                                    @if (tv.DiscountPrice.HasValue)
+                                    {
+                                        <h2>@tv.DiscountPrice.Value.ToString("N0") so'm<span>/dona</span></h2>
+                                        <p style="text-decoration: line-through; color: #999;">@tv.Price.ToString("N0") so'm</p>
+                                    }
+                                    else
+                                    {
+                                        <h2>@tv.Price.ToString("N0") so'm<span>/dona</span></h2>
+                                    }
+                                    <table>
+                                        <tbody>
+                                            <tr>
+                                                <td class="r-o">O'lcham:</td>
+                                                <td>@tv.ScreenSize inch</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="r-o">Ruxsat:</td>
+                                                <td>@tv.Resolution</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="r-o">Smart TV:</td>
+                                                <td>@(tv.SmartTV ?? "Yo'q")</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <a asp-controller="TV" asp-action="Details" asp-route-id="@tv.Id" class="primary-btn">Batafsil</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+
+<!-- Latest TVs Section -->
+@if (latestTVs != null && latestTVs.Any())
+{
+    <section class="blog-section spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="section-title">
+                        <span>Yangi mahsulotlar</span>
+                        <h2>Eng so'nggi televizorlar</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                @foreach (var tv in latestTVs.Take(4))
+                {
+                    <div class="col-lg-3 col-md-6">
+                        <div class="blog-item set-bg" data-setbg="@(tv.ImageUrl ?? "/img/blog/blog-1.jpg")">
+                            <div class="bi-text">
+                                <span class="b-tag">@tv.Brand</span>
+                                <h4><a asp-controller="TV" asp-action="Details" asp-route-id="@tv.Id">@tv.ModelName</a></h4>
+                                <div class="b-time">
+                                    @if (tv.DiscountPrice.HasValue)
+                                    {
+                                        <span style="text-decoration: line-through;">@tv.Price.ToString("N0") so'm</span>
+
+                                        <br />
+                                        <strong style="color: #dfa974;">@tv.DiscountPrice.Value.ToString("N0") so'm</strong>
+                                    }
+                                    else
+                                    {
+                                        <strong>@tv.Price.ToString("N0") so'm</strong>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Discount TVs Section -->
+@if (discountTVs != null && discountTVs.Any())
+{
+    <section class="testimonial-section spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="section-title">
+                        <span>Chegirmalar</span>
+                        <h2>Maxsus takliflar</h2>
+                    </div>
+                    <div class="text-center">
+                        <a asp-controller="TV" asp-action="Discount" class="btn btn-warning">
+                            Barcha chegirmalarni ko'rish
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                @foreach (var tv in discountTVs.Take(4))
+                {
+                    var discountPercent = Math.Round(((tv.Price - tv.DiscountPrice.Value) / tv.Price) * 100, 0);
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card">
+                            <div class="position-relative">
+                                <img src="@(tv.ImageUrl ?? "/img/room/room-b1.jpg")" class="card-img-top" alt="@tv.ModelName">
+                                <span class="badge badge-danger position-absolute" style="top: 10px; right: 10px; font-size: 18px;">
+                                    -@discountPercent%
+                                </span>
+                            </div>
+                            <div class="card-body text-center">
+                                <h5 class="card-title">@tv.Brand @tv.ModelName</h5>
+                                <p class="card-text" style="text-decoration: line-through; color: #999;">@tv.Price.ToString("N0") so'm</p>
+                                <h4 style="color: #dfa974;">@tv.DiscountPrice.Value.ToString("N0") so'm</h4>
+                                <a asp-controller="TV" asp-action="Details" asp-route-id="@tv.Id" class="primary-btn">Ko'rish</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Hero slider
+            $('.hero-slider').owlCarousel({
+                loop: true,
+                margin: 0,
+                items: 1,
+                dots: true,
+                animateOut: 'fadeOut',
+                animateIn: 'fadeIn',
+                smartSpeed: 1200,
+                autoHeight: false,
+                autoplay: true,
+            });
+        });
+    </script>
+}

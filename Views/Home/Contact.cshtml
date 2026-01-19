@@ -1,0 +1,372 @@
+﻿@{
+    ViewData["Title"] = "Biz bilan bog'laning";
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Biz bilan bog'laning</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <span>Aloqa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Section -->
+<section class="contact-section spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="contact-info-card">
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fa fa-map-marker"></i>
+                        </div>
+                        <div class="info-text">
+                            <h4>Manzil</h4>
+                            <p>Toshkent shahri, Yunusobod tumani<br>Shota Rustaveli ko'chasi, 123-uy</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fa fa-phone"></i>
+                        </div>
+                        <div class="info-text">
+                            <h4>Telefon</h4>
+                            <p>+998 (90) 123-45-67<br>+998 (91) 234-56-78</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fa fa-envelope"></i>
+                        </div>
+                        <div class="info-text">
+                            <h4>Email</h4>
+                            <p>info@tvshop.uz<br>support@tvshop.uz</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fa fa-clock-o"></i>
+                        </div>
+                        <div class="info-text">
+                            <h4>Ish vaqti</h4>
+                            <p>Dushanba - Shanba: 09:00 - 20:00<br>Yakshanba: 10:00 - 18:00</p>
+                        </div>
+                    </div>
+
+                    <div class="social-links">
+                        <h4>Ijtimoiy tarmoqlar</h4>
+                        <a href="#"><i class="fa fa-facebook"></i></a>
+                        <a href="#"><i class="fa fa-instagram"></i></a>
+                        <a href="#"><i class="fa fa-telegram"></i></a>
+                        <a href="#"><i class="fa fa-youtube-play"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="contact-form-card">
+                    <h3>Xabar yuborish</h3>
+                    <p>Savollaringiz yoki takliflaringiz bo'lsa, biz bilan bog'laning. Tez orada javob beramiz!</p>
+
+                    <form asp-controller="Home" asp-action="Contact" method="post">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Ismingiz *</label>
+                                    <input type="text" name="name" class="form-control" placeholder="Ismingizni kiriting" required>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Email *</label>
+                                    <input type="email" name="email" class="form-control" placeholder="Email manzilingiz" required>
+                                </div>
+                            </div>
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label>Telefon raqam</label>
+                                    <input type="tel" name="phone" class="form-control" placeholder="+998 (XX) XXX-XX-XX">
+                                </div>
+                            </div>
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label>Mavzu</label>
+                                    <input type="text" name="subject" class="form-control" placeholder="Xabar mavzusi">
+                                </div>
+                            </div>
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label>Xabar *</label>
+                                    <textarea name="message" class="form-control" rows="5" placeholder="Xabaringizni yozing..." required></textarea>
+                                </div>
+                            </div>
+                            <div class="col-lg-12">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fa fa-send"></i> Yuborish
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- FAQ Section -->
+                <div class="faq-section mt-4">
+                    <h3>Ko'p so'raladigan savollar</h3>
+                    <div class="accordion" id="faqAccordion">
+                        <div class="card">
+                            <div class="card-header" id="faq1">
+                                <h5 class="mb-0">
+                                    <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapse1">
+                                        Yetkazib berish qancha vaqt oladi?
+                                    </button>
+                                </h5>
+                            </div>
+                            <div id="collapse1" class="collapse show" data-parent="#faqAccordion">
+                                <div class="card-body">
+                                    Toshkent shahri bo'ylab yetkazib berish 1-2 kun ichida amalga oshiriladi. Viloyatlarga 2-3 kun davom etadi.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header" id="faq2">
+                                <h5 class="mb-0">
+                                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#collapse2">
+                                        Bo'lib-bo'lib to'lash qanday ishlaydi?
+                                    </button>
+                                </h5>
+                            </div>
+                            <div id="collapse2" class="collapse" data-parent="#faqAccordion">
+                                <div class="card-body">
+                                    Siz mahsulot narxining 20% ini oldindan to'laysiz, qolgan qismini 3, 6, 12 yoki 24 oyga bo'lib to'lashingiz mumkin.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header" id="faq3">
+                                <h5 class="mb-0">
+                                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#collapse3">
+                                        Kafolat muddati qancha?
+                                    </button>
+                                </h5>
+                            </div>
+                            <div id="collapse3" class="collapse" data-parent="#faqAccordion">
+                                <div class="card-body">
+                                    Barcha mahsulotlarga rasmiy ishlab chiqaruvchi kafolati beriladi. Asosan 1-2 yillik kafolat muddati mavjud.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header" id="faq4">
+                                <h5 class="mb-0">
+                                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#collapse4">
+                                        Mahsulotni qaytarish mumkinmi?
+                                    </button>
+                                </h5>
+                            </div>
+                            <div id="collapse4" class="collapse" data-parent="#faqAccordion">
+                                <div class="card-body">
+                                    Ha, mahsulotni 14 kun ichida qaytarishingiz mumkin, agar u ishlatilmagan va asl qadoqda bo'lsa.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="row mt-5">
+            <div class="col-lg-12">
+                <div class="map-section">
+                    <h3>Bizning joylashuvimiz</h3>
+                    <div class="map-container">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2996.5834539024844!2d69.24532931539808!3d41.31151797927155!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38ae8b0cc379e9c3%3A0xa5a9323b4aa5cb98!2sTashkent%2C%20Uzbekistan!5e0!3m2!1sen!2s!4v1234567890123!5m2!1sen!2s"
+                                width="100%"
+                                height="450"
+                                style="border:0;"
+                                allowfullscreen=""
+                                loading="lazy">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .contact-info-card {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    .info-item {
+        display: flex;
+        margin-bottom: 30px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .info-item:last-of-type {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+    .info-icon {
+        width: 60px;
+        height: 60px;
+        background: #dfa974;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        flex-shrink: 0;
+    }
+
+        .info-icon i {
+            font-size: 24px;
+            color: white;
+        }
+
+    .info-text h4 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .info-text p {
+        font-size: 14px;
+        color: #707079;
+        margin: 0;
+        line-height: 1.8;
+    }
+
+    .social-links {
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #e5e5e5;
+    }
+
+        .social-links h4 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            background: #f9f9f9;
+            border-radius: 50%;
+            margin-right: 10px;
+            color: #707079;
+            transition: all 0.3s;
+        }
+
+            .social-links a:hover {
+                background: #dfa974;
+                color: white;
+            }
+
+    .contact-form-card, .faq-section, .map-section {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+        .contact-form-card h3, .faq-section h3, .map-section h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #dfa974;
+            padding-bottom: 15px;
+        }
+
+        .contact-form-card p {
+            color: #707079;
+            margin-bottom: 25px;
+        }
+
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control {
+        height: 50px;
+        border: 1px solid #e5e5e5;
+        border-radius: 4px;
+        padding: 0 20px;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        height: auto;
+        padding: 15px 20px;
+    }
+
+    .btn-lg {
+        padding: 15px 40px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .accordion .card {
+        border: none;
+        border-bottom: 1px solid #e5e5e5;
+        border-radius: 0;
+    }
+
+    .accordion .card-header {
+        background: none;
+        border: none;
+        padding: 0;
+    }
+
+    .accordion .btn-link {
+        color: #19191a;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 15px 0;
+        width: 100%;
+        text-align: left;
+    }
+
+        .accordion .btn-link:hover {
+            color: #dfa974;
+        }
+
+    .accordion .card-body {
+        padding: 0 0 20px 0;
+        color: #707079;
+    }
+
+    .map-container {
+        margin-top: 20px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+</style>

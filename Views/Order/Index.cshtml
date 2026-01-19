@@ -1,0 +1,332 @@
+﻿@model List<TVShop.Models.Order>
+@{
+    ViewData["Title"] = "Mening buyurtmalarim";
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Mening buyurtmalarim</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <span>Buyurtmalar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Section -->
+<section class="rooms-section spad">
+    <div class="container">
+        @if (Model != null && Model.Any())
+        {
+            <div class="row mb-4">
+                <div class="col-lg-12">
+                    <div class="filter-tabs">
+                        <a href="#" class="filter-tab active" data-status="">Barchasi (@Model.Count)</a>
+                        <a href="#" class="filter-tab" data-status="Pending">Kutilmoqda (@Model.Count(o => o.OrderStatus == "Pending"))</a>
+                        <a href="#" class="filter-tab" data-status="Processing">Jarayonda (@Model.Count(o => o.OrderStatus == "Processing"))</a>
+                        <a href="#" class="filter-tab" data-status="Delivered">Yetkazilgan (@Model.Count(o => o.OrderStatus == "Delivered"))</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                @foreach (var order in Model)
+                {
+                    var orderStatusClass = order.OrderStatus switch
+                    {
+                        "Pending" => "warning",
+                        "Processing" => "info",
+                        "Shipped" => "primary",
+                        "Delivered" => "success",
+                        "Cancelled" => "danger",
+                        _ => "secondary"
+                    };
+
+                    var orderStatusText = order.OrderStatus switch
+                    {
+                        "Pending" => "Kutilmoqda",
+                        "Processing" => "Jarayonda",
+                        "Shipped" => "Yo'lda",
+                        "Delivered" => "Yetkazilgan",
+                        "Cancelled" => "Bekor qilingan",
+                        _ => order.OrderStatus
+                    };
+
+                    var paymentStatusClass = order.PaymentStatus switch
+                    {
+                        "Unpaid" => "danger",
+                        "Partial" => "warning",
+                        "Paid" => "success",
+                        _ => "secondary"
+                    };
+
+                    var paymentStatusText = order.PaymentStatus switch
+                    {
+                        "Unpaid" => "To'lanmagan",
+                        "Partial" => "Qisman to'langan",
+                        "Paid" => "To'liq to'langan",
+                        _ => order.PaymentStatus
+                    };
+
+                    <div class="col-lg-12 mb-4 order-item" data-status="@order.OrderStatus">
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div class="order-info">
+                                    <strong>Buyurtma #@order.OrderNumber</strong>
+                                    <span class="order-date">@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</span>
+                                </div>
+                                <div class="order-badges">
+                                    <span class="badge badge-@orderStatusClass">@orderStatusText</span>
+                                    <span class="badge badge-@paymentStatusClass">@paymentStatusText</span>
+                                </div>
+                            </div>
+
+                            <div class="order-body">
+                                <div class="row">
+                                    <div class="col-lg-8">
+                                        <div class="order-items">
+                                            @foreach (var item in order.OrderItems)
+                                            {
+                                                <div class="order-product-item">
+                                                    <img src="@(item.Television.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@item.Television.ModelName">
+                                                    <div class="product-details">
+                                                        <h5>@item.Television.Brand @item.Television.ModelName</h5>
+                                                        <p>@item.Television.ScreenSize inch, @item.Television.Resolution</p>
+                                                        <p>Miqdor: @item.Quantity x @item.UnitPrice.ToString("N0") so'm = <strong>@item.TotalPrice.ToString("N0") so'm</strong></p>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-4">
+                                        <div class="order-summary-box">
+                                            <div class="summary-row">
+                                                <span>Jami summa:</span>
+                                                <strong>@order.TotalAmount.ToString("N0") so'm</strong>
+                                            </div>
+                                            <div class="summary-row">
+                                                <span>To'langan:</span>
+                                                <strong style="color: green;">@order.PaidAmount.ToString("N0") so'm</strong>
+                                            </div>
+                                            @if (order.RemainingAmount > 0)
+                                            {
+                                                <div class="summary-row">
+                                                    <span>Qolgan:</span>
+                                                    <strong style="color: #dfa974;">@order.RemainingAmount.ToString("N0") so'm</strong>
+                                                </div>
+                                            }
+
+                                            <div class="summary-row mt-2">
+                                                <span>To'lov turi:</span>
+                                                <span>@(order.PaymentType == "Full" ? "To'liq" : "Bo'lib-bo'lib")</span>
+                                            </div>
+
+                                            @if (order.PaymentType == "Installment" && order.InstallmentMonths.HasValue)
+                                            {
+                                                <div class="summary-row">
+                                                    <span>Oylik to'lov:</span>
+                                                    <span>@order.MonthlyPayment?.ToString("N0") so'm x @order.InstallmentMonths oy</span>
+                                                </div>
+                                            }
+
+                                            <div class="summary-row">
+                                                <span>Manzil:</span>
+                                                <small>@order.ShippingAddress</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="order-footer">
+                                <a asp-controller="Order" asp-action="Details" asp-route-id="@order.Id" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-eye"></i> Batafsil
+                                </a>
+
+                                @if (order.PaymentStatus == "Partial" || order.PaymentStatus == "Unpaid")
+                                {
+                                    <a asp-controller="Order" asp-action="Details" asp-route-id="@order.Id" class="btn btn-success btn-sm">
+                                        <i class="fa fa-credit-card"></i> To'lov qilish
+                                    </a>
+                                }
+
+                                @if (order.OrderStatus == "Pending")
+                                {
+                                    <form asp-controller="Order" asp-action="CancelOrder" asp-route-id="@order.Id" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Buyurtmani bekor qilmoqchimisiz?')">
+                                            <i class="fa fa-times"></i> Bekor qilish
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="alert alert-info text-center" style="padding: 50px;">
+                        <i class="fa fa-shopping-bag" style="font-size: 80px; color: #dfa974; margin-bottom: 20px;"></i>
+                        <h3>Sizda hali buyurtmalar yo'q</h3>
+                        <p>Birinchi buyurtmangizni joylashtiring va qulay to'lov shartlaridan foydalaning</p>
+                        <a asp-controller="TV" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+                            Xarid qilishni boshlash
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $('.filter-tab').click(function (e) {
+            e.preventDefault();
+            var status = $(this).data('status');
+
+            $('.filter-tab').removeClass('active');
+            $(this).addClass('active');
+
+            if (status === '') {
+                $('.order-item').show();
+            } else {
+                $('.order-item').hide();
+                $('.order-item[data-status="' + status + '"]').show();
+            }
+        });
+    </script>
+}
+
+<style>
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .filter-tab {
+        padding: 10px 20px;
+        background: white;
+        border: 2px solid #e5e5e5;
+        border-radius: 25px;
+        text-decoration: none;
+        color: #707079;
+        transition: all 0.3s;
+    }
+
+        .filter-tab:hover, .filter-tab.active {
+            background: #dfa974;
+            color: white;
+            border-color: #dfa974;
+            text-decoration: none;
+        }
+
+    .order-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .order-header {
+        background: #f9f9f9;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #dfa974;
+    }
+
+    .order-info strong {
+        font-size: 18px;
+        margin-right: 15px;
+    }
+
+    .order-date {
+        color: #707079;
+        font-size: 14px;
+    }
+
+    .order-badges .badge {
+        margin-left: 5px;
+        padding: 5px 12px;
+        font-size: 12px;
+    }
+
+    .order-body {
+        padding: 25px;
+    }
+
+    .order-product-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .order-product-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-product-item img {
+            width: 100px;
+            height: 75px;
+            object-fit: cover;
+            margin-right: 15px;
+            border-radius: 8px;
+        }
+
+    .product-details h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .product-details p {
+        font-size: 14px;
+        color: #707079;
+        margin: 3px 0;
+    }
+
+    .order-summary-box {
+        background: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+    .order-footer {
+        padding: 15px 20px;
+        background: #f9f9f9;
+        border-top: 1px solid #e5e5e5;
+        text-align: right;
+    }
+
+        .order-footer .btn {
+            margin-left: 5px;
+        }
+</style>

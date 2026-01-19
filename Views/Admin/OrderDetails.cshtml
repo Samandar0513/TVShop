@@ -1,0 +1,195 @@
+﻿@model TVShop.Models.Order
+@{
+    ViewData["Title"] = "Buyurtma #" + Model.OrderNumber;
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+    <h1><i class="fa fa-file-text"></i> Buyurtma #@Model.OrderNumber</h1>
+    <a asp-action="Orders" class="btn btn-secondary">
+        <i class="fa fa-arrow-left"></i> Ortga
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Customer Info -->
+        <div class="admin-card mb-4">
+            <div class="card-header">
+                <h3><i class="fa fa-user"></i> Mijoz ma'lumotlari</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <p><strong>Ism:</strong> @Model.User.FirstName @Model.User.LastName</p>
+                        <p><strong>Email:</strong> @Model.User.Email</p>
+                        <p><strong>Telefon:</strong> @Model.PhoneNumber</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <p><strong>Manzil:</strong><br>@Model.ShippingAddress</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="admin-card mb-4">
+            <div class="card-header">
+                <h3><i class="fa fa-list"></i> Buyurtma mahsulotlari</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Mahsulot</th>
+                                <th>Narx</th>
+                                <th>Miqdor</th>
+                                <th>Jami</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Television.Brand @item.Television.ModelName</strong><br>
+                                        <small class="text-muted">@item.Television.ScreenSize inch, @item.Television.Resolution</small>
+                                    </td>
+                                    <td>@item.UnitPrice.ToString("N0") so'm</td>
+                                    <td>@item.Quantity</td>
+                                    <td><strong>@item.TotalPrice.ToString("N0") so'm</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments -->
+        @if (Model.Payments != null && Model.Payments.Any())
+        {
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3><i class="fa fa-money"></i> To'lovlar tarixi</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>To'lov #</th>
+                                    <th>Sana</th>
+                                    <th>Summa</th>
+                                    <th>Usul</th>
+                                    <th>Holat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var payment in Model.Payments)
+                                {
+                                    <tr>
+                                        <td>@payment.PaymentNumber</td>
+                                        <td>@payment.PaymentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td><strong>@payment.Amount.ToString("N0") so'm</strong></td>
+                                        <td>@payment.PaymentMethod</td>
+                                        <td>
+                                            @if (payment.PaymentStatus == "Success")
+                                            {
+                                                <span class="badge badge-success">Muvaffaqiyatli</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-warning">Kutilmoqda</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Order Summary -->
+        <div class="admin-card mb-4">
+            <div class="card-header">
+                <h3><i class="fa fa-info-circle"></i> Buyurtma ma'lumotlari</h3>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <span>Buyurtma raqami:</span>
+                    <strong>@Model.OrderNumber</strong>
+                </div>
+                <div class="info-row">
+                    <span>Sana:</span>
+                    <span>@Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+                <div class="info-row">
+                    <span>Jami summa:</span>
+                    <strong>@Model.TotalAmount.ToString("N0") so'm</strong>
+                </div>
+                <div class="info-row">
+                    <span>To'langan:</span>
+                    <strong style="color: green;">@Model.PaidAmount.ToString("N0") so'm</strong>
+                </div>
+                <div class="info-row">
+                    <span>Qolgan:</span>
+                    <strong style="color: #dfa974;">@Model.RemainingAmount.ToString("N0") so'm</strong>
+                </div>
+                <div class="info-row">
+                    <span>To'lov turi:</span>
+                    <span>@(Model.PaymentType == "Full" ? "To'liq" : "Bo'lib-bo'lib")</span>
+                </div>
+                @if (Model.InstallmentMonths.HasValue)
+                {
+                    <div class="info-row">
+                        <span>Oylik to'lov:</span>
+                        <span>@Model.MonthlyPayment?.ToString("N0") so'm x @Model.InstallmentMonths oy</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Update Status -->
+        <div class="admin-card">
+            <div class="card-header">
+                <h3><i class="fa fa-refresh"></i> Holat yangilash</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="UpdateOrderStatus" asp-route-id="@Model.Id" method="post">
+                    <div class="form-group">
+                        <label>Buyurtma holati</label>
+                        <select name="status" class="form-control">
+                            <option value="Pending" selected="@(Model.OrderStatus == "Pending")">Kutilmoqda</option>
+                            <option value="Processing" selected="@(Model.OrderStatus == "Processing")">Jarayonda</option>
+                            <option value="Shipped" selected="@(Model.OrderStatus == "Shipped")">Yo'lda</option>
+                            <option value="Delivered" selected="@(Model.OrderStatus == "Delivered")">Yetkazilgan</option>
+                            <option value="Cancelled" selected="@(Model.OrderStatus == "Cancelled")">Bekor qilingan</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">
+                        <i class="fa fa-save"></i> Saqlash
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+</style>

@@ -1,0 +1,206 @@
+﻿@model TVShop.Models.Booking
+@{
+    ViewData["Title"] = "Bron #" + Model.BookingCode;
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+    <h1><i class="fa fa-bookmark"></i> Bron #@Model.BookingCode</h1>
+    <a asp-action="Bookings" class="btn btn-secondary">
+        <i class="fa fa-arrow-left"></i> Ortga
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Status Alert -->
+        @if (Model.Status == "Pending" && !Model.IsExpired)
+        {
+            <div class="alert alert-warning">
+                <i class="fa fa-clock-o"></i>
+                <strong>Kutilmoqda</strong> - Qolgan vaqt: @Model.DaysRemaining kun
+            </div>
+        }
+        else if (Model.IsExpired && Model.Status == "Pending")
+        {
+            <div class="alert alert-danger">
+                <i class="fa fa-exclamation-triangle"></i>
+                <strong>Muddati o'tgan!</strong> - Bron muddati tugagan
+            </div>
+        }
+        else if (Model.Status == "Completed")
+        {
+            <div class="alert alert-success">
+                <i class="fa fa-check-circle"></i>
+                <strong>Yakunlangan</strong> - @Model.CompletedAt?.ToString("dd.MM.yyyy") kuni yakunlangan
+            </div>
+        }
+
+        <!-- Customer Info -->
+        <div class="admin-card mb-4">
+            <div class="card-header">
+                <h3><i class="fa fa-user"></i> Mijoz ma'lumotlari</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <p><strong>Ism:</strong> @Model.User.FirstName @Model.User.LastName</p>
+                        <p><strong>Email:</strong> @Model.User.Email</p>
+                        <p><strong>Telefon:</strong> @Model.User.PhoneNumber</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <p><strong>Manzil:</strong><br>@(Model.User.Address ?? "Kiritilmagan")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TV Info -->
+        <div class="admin-card mb-4">
+            <div class="card-header">
+                <h3><i class="fa fa-television"></i> Mahsulot ma'lumotlari</h3>
+            </div>
+            <div class="card-body">
+                <div class="tv-detail">
+                    <img src="@(Model.Television.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@Model.Television.ModelName">
+                    <div class="tv-info">
+                        <h4>@Model.Television.Brand @Model.Television.ModelName</h4>
+                        <p><strong>O'lcham:</strong> @Model.Television.ScreenSize inch</p>
+                        <p><strong>Ruxsat:</strong> @Model.Television.Resolution</p>
+                        <p><strong>Smart TV:</strong> @(Model.Television.SmartTV ?? "Yo'q")</p>
+                        <p class="tv-price">@Model.TVPrice.ToString("N0") so'm</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3><i class="fa fa-comment"></i> Izohlar</h3>
+                </div>
+                <div class="card-body">
+                    <p>@Model.Notes</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Booking Summary -->
+        <div class="admin-card mb-4">
+            <div class="card-header">
+                <h3><i class="fa fa-info-circle"></i> Bron ma'lumotlari</h3>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <span>Bron kodi:</span>
+                    <strong>@Model.BookingCode</strong>
+                </div>
+                <div class="info-row">
+                    <span>Bron sanasi:</span>
+                    <span>@Model.BookingDate.ToString("dd.MM.yyyy")</span>
+                </div>
+                <div class="info-row">
+                    <span>Tugash sanasi:</span>
+                    <span>@Model.ExpiryDate.ToString("dd.MM.yyyy")</span>
+                </div>
+                <div class="info-row">
+                    <span>TV narxi:</span>
+                    <strong>@Model.TVPrice.ToString("N0") so'm</strong>
+                </div>
+                <div class="info-row">
+                    <span>Deposit:</span>
+                    <strong style="color: green;">@Model.DepositAmount.ToString("N0") so'm</strong>
+                </div>
+                <div class="info-row">
+                    <span>Qolgan to'lov:</span>
+                    <strong style="color: #dfa974;">@Model.RemainingAmount.ToString("N0") so'm</strong>
+                </div>
+                <div class="info-row">
+                    <span>Holat:</span>
+                    @if (Model.Status == "Pending")
+                    {
+                        <span class="badge badge-warning">Kutilmoqda</span>
+                    }
+                    else if (Model.Status == "Confirmed")
+                    {
+                        <span class="badge badge-info">Tasdiqlangan</span>
+                    }
+                    else if (Model.Status == "Completed")
+                    {
+                        <span class="badge badge-success">Yakunlangan</span>
+                    }
+                    else if (Model.Status == "Cancelled")
+                    {
+                        <span class="badge badge-secondary">Bekor qilingan</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-danger">Muddati o'tgan</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="admin-card">
+            <div class="card-header">
+                <h3><i class="fa fa-cog"></i> Tezkor amallar</h3>
+            </div>
+            <div class="card-body">
+                <a href="mailto:@Model.User.Email" class="btn btn-info btn-block mb-2">
+                    <i class="fa fa-envelope"></i> Email yuborish
+                </a>
+                <a href="tel:@Model.User.PhoneNumber" class="btn btn-success btn-block">
+                    <i class="fa fa-phone"></i> Qo'ng'iroq qilish
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+    .tv-detail {
+        display: flex;
+        align-items: start;
+        gap: 20px;
+    }
+
+        .tv-detail img {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+    .tv-info h4 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .tv-info p {
+        margin-bottom: 8px;
+    }
+
+    .tv-price {
+        font-size: 24px;
+        color: #dfa974;
+        font-weight: 700;
+        margin-top: 15px !important;
+    }
+</style>

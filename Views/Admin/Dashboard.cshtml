@@ -1,0 +1,316 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <p>TV Shop admin panelga xush kelibsiz</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">
+                <i class="fa fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@ViewBag.TotalUsers</h3>
+                <p>Foydalanuvchilar</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card stat-success">
+            <div class="stat-icon">
+                <i class="fa fa-television"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@ViewBag.TotalTVs</h3>
+                <p>Televizorlar</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">
+                <i class="fa fa-shopping-cart"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@ViewBag.TotalOrders</h3>
+                <p>Buyurtmalar</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card stat-info">
+            <div class="stat-icon">
+                <i class="fa fa-bookmark"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@ViewBag.TotalBookings</h3>
+                <p>Bronlar</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Stats -->
+<div class="row">
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+            <div class="info-header">
+                <i class="fa fa-clock-o"></i>
+                <h4>Kutilayotgan buyurtmalar</h4>
+            </div>
+            <div class="info-body">
+                <h2>@ViewBag.PendingOrders</h2>
+                <a asp-action="Orders" asp-route-status="Pending" class="btn btn-sm btn-outline-primary">Ko'rish</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+            <div class="info-header">
+                <i class="fa fa-check-circle"></i>
+                <h4>Faol bronlar</h4>
+            </div>
+            <div class="info-body">
+                <h2>@ViewBag.ActiveBookings</h2>
+                <a asp-action="Bookings" asp-route-status="Pending" class="btn btn-sm btn-outline-success">Ko'rish</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+            <div class="info-header">
+                <i class="fa fa-money"></i>
+                <h4>Jami daromad</h4>
+            </div>
+            <div class="info-body">
+                <h2>@ViewBag.TotalRevenue.ToString("N0") so'm</h2>
+                <small class="text-muted">Barcha vaqt</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="admin-card">
+            <div class="card-header">
+                <h3><i class="fa fa-shopping-bag"></i> So'nggi buyurtmalar</h3>
+                <a asp-action="Orders" class="btn btn-sm btn-primary">Barchasini ko'rish</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Buyurtma #</th>
+                                <th>Mijoz</th>
+                                <th>Summa</th>
+                                <th>Holat</th>
+                                <th>Sana</th>
+                                <th>Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.RecentOrders != null)
+                            {
+                                foreach (var order in ViewBag.RecentOrders)
+                                {
+                                    <tr>
+                                        <td><strong>@order.OrderNumber</strong></td>
+                                        <td>@order.User.FirstName @order.User.LastName</td>
+                                        <td>@order.TotalAmount.ToString("N0") so'm</td>
+                                        <td>
+                                            @if (order.OrderStatus == "Pending")
+                                            {
+                                                <span class="badge badge-warning">Kutilmoqda</span>
+                                            }
+                                            else if (order.OrderStatus == "Processing")
+                                            {
+                                                <span class="badge badge-info">Jarayonda</span>
+                                            }
+                                            else if (order.OrderStatus == "Delivered")
+                                            {
+                                                <span class="badge badge-success">Yetkazilgan</span>
+                                            }
+                                        </td>
+                                        <td>@order.OrderDate.ToString("dd.MM.yyyy")</td>
+                                        <td>
+                                            <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        margin-bottom: 30px;
+    }
+
+        .dashboard-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-header p {
+            color: #707079;
+            font-size: 16px;
+        }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        transition: transform 0.3s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .stat-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin-right: 20px;
+    }
+
+    .stat-primary .stat-icon {
+        background: rgba(223, 169, 116, 0.1);
+        color: #dfa974;
+    }
+
+    .stat-success .stat-icon {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+
+    .stat-warning .stat-icon {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+
+    .stat-info .stat-icon {
+        background: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+    }
+
+    .stat-content h3 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .stat-content p {
+        color: #707079;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .info-header {
+        background: #f9f9f9;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        border-bottom: 2px solid #dfa974;
+    }
+
+        .info-header i {
+            font-size: 24px;
+            color: #dfa974;
+            margin-right: 15px;
+        }
+
+        .info-header h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+    .info-body {
+        padding: 25px;
+        text-align: center;
+    }
+
+        .info-body h2 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #dfa974;
+            margin-bottom: 15px;
+        }
+
+    .admin-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+        .admin-card .card-header {
+            padding: 20px 25px;
+            border-bottom: 2px solid #dfa974;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .admin-card .card-header h3 {
+                font-size: 20px;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .admin-card .card-header i {
+                color: #dfa974;
+                margin-right: 10px;
+            }
+
+        .admin-card .card-body {
+            padding: 25px;
+        }
+
+    .table {
+        margin: 0;
+    }
+
+        .table thead th {
+            border-top: none;
+            border-bottom: 2px solid #dfa974;
+            font-weight: 600;
+        }
+</style>

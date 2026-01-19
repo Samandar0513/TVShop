@@ -1,0 +1,273 @@
+﻿@model TVShop.Models.Cart
+@{
+    ViewData["Title"] = "Savat";
+}
+
+<!-- Breadcrumb Section -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2>Savat</h2>
+                    <div class="bt-option">
+                        <a asp-controller="Home" asp-action="Index">Bosh sahifa</a>
+                        <span>Savat</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cart Section -->
+<section class="rooms-section spad">
+    <div class="container">
+        @if (Model != null && Model.CartItems != null && Model.CartItems.Any())
+        {
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="cart-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Mahsulot</th>
+                                    <th>Narx</th>
+                                    <th>Miqdor</th>
+                                    <th>Jami</th>
+                                    <th>Amal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    <tr>
+                                        <td class="cart-product">
+                                            <img src="@(item.Television.ImageUrl ?? "/img/room/room-b1.jpg")" alt="@item.Television.ModelName" style="width: 80px; height: 60px; object-fit: cover; margin-right: 15px;">
+                                            <div class="product-info">
+                                                <h5>@item.Television.Brand @item.Television.ModelName</h5>
+                                                <p>@item.Television.ScreenSize inch, @item.Television.Resolution</p>
+                                            </div>
+                                        </td>
+                                        <td class="cart-price">@item.UnitPrice.ToString("N0") so'm</td>
+                                        <td class="cart-quantity">
+                                            <div class="quantity-control">
+                                                <button class="qty-btn" onclick="updateQuantity(@item.Id, @(item.Quantity - 1))">-</button>
+                                                <input type="text" value="@item.Quantity" readonly>
+                                                <button class="qty-btn" onclick="updateQuantity(@item.Id, @(item.Quantity + 1))">+</button>
+                                            </div>
+                                        </td>
+                                        <td class="cart-total" id="subtotal-@item.Id">@item.SubTotal.ToString("N0") so'm</td>
+                                        <td class="cart-action">
+                                            <form asp-controller="Cart" asp-action="RemoveItem" method="post" style="display: inline;">
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('O\'chirmoqchimisiz?')">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="cart-buttons mt-3">
+                        <a asp-controller="TV" asp-action="Index" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> Xarid davom ettirish
+                        </a>
+                        <form asp-controller="Cart" asp-action="ClearCart" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-warning" onclick="return confirm('Savatni tozalamoqchimisiz?')">
+                                <i class="fa fa-trash"></i> Savatni tozalash
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="cart-summary">
+                        <h3>Savat umumiy ma'lumoti</h3>
+                        <div class="summary-item">
+                            <span>Jami mahsulotlar:</span>
+                            <span>@Model.CartItems.Sum(ci => ci.Quantity) dona</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Yetkazib berish:</span>
+                            <span style="color: green;">Bepul</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span>Jami:</span>
+                            <span id="cart-total">@Model.TotalAmount.ToString("N0") so'm</span>
+                        </div>
+
+                        <a asp-controller="Cart" asp-action="Checkout" class="btn btn-success btn-block btn-lg mt-3">
+                            <i class="fa fa-credit-card"></i> To'lovga o'tish
+                        </a>
+
+                        <div class="payment-info mt-4">
+                            <h5>To'lov usullari:</h5>
+                            <div class="payment-methods">
+                                <img src="/img/payment/visa.png" alt="Visa" style="width: 50px; margin: 5px;">
+                                <img src="/img/payment/mastercard.png" alt="Mastercard" style="width: 50px; margin: 5px;">
+                                <img src="/img/payment/payme.png" alt="Payme" style="width: 50px; margin: 5px;">
+                                <img src="/img/payment/click.png" alt="Click" style="width: 50px; margin: 5px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="alert alert-info text-center" style="padding: 50px;">
+                        <i class="fa fa-shopping-cart" style="font-size: 80px; color: #dfa974; margin-bottom: 20px;"></i>
+                        <h3>Savatingiz bo'sh</h3>
+                        <p>Hozircha savatingizda hech qanday mahsulot yo'q</p>
+                        <a asp-controller="TV" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+                            Xarid qilishni boshlash
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function updateQuantity(cartItemId, newQuantity) {
+            if (newQuantity < 1) {
+                alert('Miqdor kamida 1 bo\'lishi kerak!');
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("UpdateQuantity", "Cart")',
+                type: 'POST',
+                data: {
+                    cartItemId: cartItemId,
+                    quantity: newQuantity,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(result) {
+                    if (result.success) {
+                        $('#subtotal-' + cartItemId).text(result.subTotal.toLocaleString() + ' so\'m');
+                        $('#cart-total').text(result.cartTotal.toLocaleString() + ' so\'m');
+                        location.reload();
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function() {
+                    alert('Xatolik yuz berdi!');
+                }
+            });
+        }
+    </script>
+}
+
+<style>
+    .cart-table {
+        background: white;
+        padding: 30px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+        .cart-table table {
+            width: 100%;
+        }
+
+        .cart-table th {
+            background: #f9f9f9;
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid #dfa974;
+        }
+
+        .cart-table td {
+            padding: 20px 15px;
+            border-bottom: 1px solid #e5e5e5;
+            vertical-align: middle;
+        }
+
+    .cart-product {
+        display: flex;
+        align-items: center;
+    }
+
+    .product-info h5 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .product-info p {
+        margin: 5px 0 0 0;
+        font-size: 14px;
+        color: #707079;
+    }
+
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        border: 1px solid #e5e5e5;
+        width: fit-content;
+    }
+
+        .quantity-control input {
+            width: 50px;
+            text-align: center;
+            border: none;
+            padding: 5px;
+        }
+
+    .qty-btn {
+        background: #f9f9f9;
+        border: none;
+        padding: 5px 15px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+        .qty-btn:hover {
+            background: #dfa974;
+            color: white;
+        }
+
+    .cart-summary {
+        background: white;
+        padding: 30px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+        .cart-summary h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dfa974;
+            padding-bottom: 15px;
+        }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .summary-item.total {
+            font-size: 20px;
+            font-weight: 700;
+            color: #dfa974;
+            border-top: 2px solid #dfa974;
+            margin-top: 10px;
+        }
+
+    .cart-buttons {
+        display: flex;
+        justify-content: space-between;
+    }
+</style>

@@ -1,0 +1,152 @@
+﻿@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "Buyurtmalar Boshqaruvi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fa fa-shopping-cart"></i>
+                    Barcha Buyurtmalar
+                </h3>
+            </div>
+            <div class="card-body">
+                <!-- Filter -->
+                <div class="mb-3">
+                    <a href="@Url.Action("Orders")" class="btn btn-sm @(string.IsNullOrEmpty(ViewBag.Status) ? "btn-primary" : "btn-outline-secondary")">
+                        Barchasi
+                    </a>
+                    <a href="@Url.Action("Orders", new { status = "Pending" })" class="btn btn-sm @(ViewBag.Status == "Pending" ? "btn-warning" : "btn-outline-warning")">
+                        Kutilmoqda
+                    </a>
+                    <a href="@Url.Action("Orders", new { status = "Processing" })" class="btn btn-sm @(ViewBag.Status == "Processing" ? "btn-info" : "btn-outline-info")">
+                        Jarayonda
+                    </a>
+                    <a href="@Url.Action("Orders", new { status = "Shipped" })" class="btn btn-sm @(ViewBag.Status == "Shipped" ? "btn-primary" : "btn-outline-primary")">
+                        Yuborilgan
+                    </a>
+                    <a href="@Url.Action("Orders", new { status = "Delivered" })" class="btn btn-sm @(ViewBag.Status == "Delivered" ? "btn-success" : "btn-outline-success")">
+                        Yetkazilgan
+                    </a>
+                    <a href="@Url.Action("Orders", new { status = "Cancelled" })" class="btn btn-sm @(ViewBag.Status == "Cancelled" ? "btn-danger" : "btn-outline-danger")">
+                        Bekor qilingan
+                    </a>
+                </div>
+
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Buyurtma #</th>
+                                    <th>Mijoz</th>
+                                    <th>Mahsulotlar</th>
+                                    <th>Jami summa</th>
+                                    <th>Holat</th>
+                                    <th>To'lov holati</th>
+                                    <th>Sana</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td><strong>@item.OrderNumber</strong></td>
+                                        <td>
+                                            <div>@item.User.FullName</div>
+                                            <small class="text-muted">@item.User.Email</small>
+                                        </td>
+                                        <td>
+                                            @if (item.OrderItems != null && item.OrderItems.Any())
+                                            {
+                                                @foreach (var orderItem in item.OrderItems)
+                                                {
+                                                    @* TUZATISH: Television null bo'lishini tekshirish *@
+                                                    if (orderItem.Television != null)
+                                                    {
+                                                        <span class="badge badge-light">
+                                                            @orderItem.Television.Brand @orderItem.Television.ModelName
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge badge-secondary">Mahsulot topilmadi</span>
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Bo'sh</span>
+                                            }
+                                        </td>
+                                        <td><strong>@item.TotalAmount.ToString("N0") so'm</strong></td>
+                                        <td>
+                                            @switch (item.OrderStatus)
+                                            {
+                                                case "Pending":
+                                                    <span class="badge badge-warning">Kutilmoqda</span>
+                                                    break;
+                                                case "Processing":
+                                                    <span class="badge badge-info">Jarayonda</span>
+                                                    break;
+                                                case "Shipped":
+                                                    <span class="badge badge-primary">Yuborilgan</span>
+                                                    break;
+                                                case "Delivered":
+                                                    <span class="badge badge-success">Yetkazilgan</span>
+                                                    break;
+                                                case "Cancelled":
+                                                    <span class="badge badge-danger">Bekor qilingan</span>
+                                                    break;
+                                                default:
+                                                    <span class="badge badge-secondary">@item.OrderStatus</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <td>
+                                            @switch (item.PaymentStatus)
+                                            {
+                                                case "Paid":
+                                                    <span class="badge badge-success">To'langan</span>
+                                                    break;
+                                                case "Partial":
+                                                    <span class="badge badge-warning">Qisman</span>
+                                                    break;
+                                                case "Unpaid":
+                                                    <span class="badge badge-danger">To'lanmagan</span>
+                                                    break;
+                                                default:
+                                                    <span class="badge badge-secondary">@item.PaymentStatus</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <td>
+                                            <small>@item.OrderDate.ToString("dd.MM.yyyy HH:mm")</small>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("OrderDetails", new { id = item.Id })" class="btn btn-sm btn-info">
+                                                <i class="fa fa-eye"></i> Ko'rish
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Hozircha buyurtmalar yo'q.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,141 @@
+﻿@model List<TVShop.Models.Booking>
+@{
+    ViewData["Title"] = "Bronlar";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+    <h1><i class="fa fa-bookmark"></i> Bronlar</h1>
+</div>
+
+<!-- Filter Tabs -->
+<div class="filter-tabs mb-4">
+    <a asp-action="Bookings" class="filter-tab @(string.IsNullOrEmpty(ViewBag.Status) ? "active" : "")">
+        Barchasi (@Model.Count)
+    </a>
+    <a asp-action="Bookings" asp-route-status="Pending" class="filter-tab @(ViewBag.Status == "Pending" ? "active" : "")">
+        Kutilmoqda (@Model.Count(b => b.Status == "Pending"))
+    </a>
+    <a asp-action="Bookings" asp-route-status="Confirmed" class="filter-tab @(ViewBag.Status == "Confirmed" ? "active" : "")">
+        Tasdiqlangan (@Model.Count(b => b.Status == "Confirmed"))
+    </a>
+    <a asp-action="Bookings" asp-route-status="Completed" class="filter-tab @(ViewBag.Status == "Completed" ? "active" : "")">
+        Yakunlangan (@Model.Count(b => b.Status == "Completed"))
+    </a>
+    <a asp-action="Bookings" asp-route-status="Cancelled" class="filter-tab @(ViewBag.Status == "Cancelled" ? "active" : "")">
+        Bekor qilingan (@Model.Count(b => b.Status == "Cancelled"))
+    </a>
+    <a asp-action="Bookings" asp-route-status="Expired" class="filter-tab @(ViewBag.Status == "Expired" ? "active" : "")">
+        Muddati o'tgan (@Model.Count(b => b.Status == "Expired"))
+    </a>
+</div>
+
+<!-- Bookings Table -->
+<div class="admin-card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Bron kodi</th>
+                        <th>Mijoz</th>
+                        <th>Mahsulot</th>
+                        <th>TV narxi</th>
+                        <th>Deposit</th>
+                        <th>Qolgan</th>
+                        <th>Tugash sanasi</th>
+                        <th>Holat</th>
+                        <th>Amal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in Model)
+                    {
+                        <tr class="@(booking.IsExpired && booking.Status == "Pending" ? "table-danger" : "")">
+                            <td><strong>@booking.BookingCode</strong></td>
+                            <td>
+                                <strong>@booking.User.FirstName @booking.User.LastName</strong><br>
+                                <small class="text-muted">@booking.User.Email</small>
+                            </td>
+                            <td>
+                                <strong>@booking.Television.Brand @booking.Television.ModelName</strong><br>
+                                <small class="text-muted">@booking.Television.ScreenSize inch</small>
+                            </td>
+                            <td>@booking.TVPrice.ToString("N0") so'm</td>
+                            <td><strong style="color: green;">@booking.DepositAmount.ToString("N0") so'm</strong></td>
+                            <td><strong style="color: #dfa974;">@booking.RemainingAmount.ToString("N0") so'm</strong></td>
+                            <td>
+                                @booking.ExpiryDate.ToString("dd.MM.yyyy")<br>
+                                @if (booking.Status == "Pending" && !booking.IsExpired)
+                                {
+                                    <small class="text-success">@booking.DaysRemaining kun qoldi</small>
+                                }
+                                else if (booking.IsExpired && booking.Status == "Pending")
+                                {
+                                    <small class="text-danger">Muddati o'tgan</small>
+                                }
+                            </td>
+                            <td>
+                                @if (booking.Status == "Pending")
+                                {
+                                    <span class="badge badge-warning">Kutilmoqda</span>
+                                }
+                                else if (booking.Status == "Confirmed")
+                                {
+                                    <span class="badge badge-info">Tasdiqlangan</span>
+                                }
+                                else if (booking.Status == "Completed")
+                                {
+                                    <span class="badge badge-success">Yakunlangan</span>
+                                }
+                                else if (booking.Status == "Cancelled")
+                                {
+                                    <span class="badge badge-secondary">Bekor qilingan</span>
+                                }
+                                else if (booking.Status == "Expired")
+                                {
+                                    <span class="badge badge-danger">Muddati o'tgan</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="BookingDetails" asp-route-id="@booking.Id" class="btn btn-sm btn-primary">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .filter-tab {
+        padding: 10px 20px;
+        background: white;
+        border: 2px solid #e5e5e5;
+        border-radius: 25px;
+        text-decoration: none;
+        color: #707079;
+        transition: all 0.3s;
+        font-weight: 600;
+    }
+
+        .filter-tab:hover, .filter-tab.active {
+            background: #dfa974;
+            color: white;
+            border-color: #dfa974;
+            text-decoration: none;
+        }
+
+    .table-danger {
+        background-color: rgba(220, 53, 69, 0.1) !important;
+    }
+</style>
